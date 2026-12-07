@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>CloudVault — Lossless Cloud File &amp; Document Storage</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <meta name="app-build" content="v2" />
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+  <style>
+    :root {
+      --bg-frame: #060911;
+      --bg: #0b1120;
+      --surface-1: #131c31;
+      --surface-2: #1b2742;
+      --primary: #3b82f6;
+      --primary-bright: #60a5fa;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #263554;
+      --phone-max: 480px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { background: var(--bg-frame); font-size: 16px; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100dvh;
+      width: 100%; max-width: var(--phone-max); margin: 0 auto;
+      position: relative; box-shadow: 0 0 48px rgba(0, 0, 0, 0.72);
+      overflow-x: hidden; padding-bottom: 92px;
+    }
+    .auth-screen {
+      position: fixed; inset: 0; max-width: var(--phone-max); margin: 0 auto;
+      background: linear-gradient(165deg, #091122 0%, #0f1b36 55%, #091122 100%);
+      z-index: 200; display: none; flex-direction: column; justify-content: center; padding: 24px 20px;
+    }
+    .auth-screen.open { display: flex; }
+    .auth-card {
+      background: var(--surface-1); border: 1px solid var(--border);
+      border-radius: 24px; padding: 24px 20px; box-shadow: 0 20px 48px rgba(0,0,0,0.5);
+    }
+    .auth-logo {
+      width: 60px; height: 60px; border-radius: 18px;
+      background: linear-gradient(135deg, #2563eb, #10b981);
+      display: grid; place-items: center; font-size: 1.75rem; margin-bottom: 14px;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(11, 17, 32, 0.92); backdrop-filter: blur(14px);
+      padding: 12px 14px 10px; border-bottom: 1px solid var(--border);
+    }
+    .topbar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .brand-pill { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--emerald); flex-shrink: 0; }
+    .brand-dot.offline { background: var(--amber); }
+    .brand-title { font-size: 1.02rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sync-pill {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--primary-bright);
+      border-radius: 999px; padding: 6px 11px; font-size: 0.72rem; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+    }
+    .search-box {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px;
+    }
+    .search-box input {
+      width: 100%; border: none; outline: none; background: transparent; color: var(--text); font-size: 0.88rem;
+    }
+    .container { padding: 12px 14px 24px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .vault-banner {
+      background: linear-gradient(135deg, #172a54 0%, #0f1d3d 100%);
+      border: 1px solid #2b457a; border-radius: 20px; padding: 16px; margin-bottom: 14px;
+    }
+    .vault-banner-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .vault-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7; font-size: 0.68rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; margin-bottom: 6px;
+    }
+    .vault-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .v-stat strong { display: block; font-size: 0.98rem; font-weight: 800; color: #fff; }
+    .v-stat span { font-size: 0.68rem; color: var(--muted); }
+    .cat-strip { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; scrollbar-width: none; }
+    .cat-strip::-webkit-scrollbar { display: none; }
+    .cat-chip {
+      flex-shrink: 0; border: 1px solid var(--border); background: var(--surface-1);
+      color: var(--muted); border-radius: 999px; padding: 7px 13px; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+    }
+    .cat-chip.active { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+    .capture-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .cap-card {
+      border: 1px solid var(--border); background: var(--surface-1); border-radius: 16px; padding: 13px 12px;
+      display: flex; align-items: center; gap: 11px; cursor: pointer; text-align: left; color: var(--text);
+    }
+    .cap-ico { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 1.25rem; flex-shrink: 0; }
+    .cap-title { font-size: 0.85rem; font-weight: 800; color: #fff; }
+    .cap-sub { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+    .sec-head { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 10px; }
+    .sec-head h3 { font-size: 0.96rem; font-weight: 800; color: #fff; }
+    .file-card {
+      background: var(--surface-1); border: 1px solid var(--border); border-radius: 16px;
+      padding: 11px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; cursor: pointer;
+    }
+    .file-thumb-wrap {
+      width: 60px; height: 72px; border-radius: 10px; overflow: hidden;
+      background: var(--surface-2); border: 1px solid var(--border);
+      display: grid; place-items: center; flex-shrink: 0; position: relative;
+    }
+    .file-thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .file-orig-tag {
+      position: absolute; bottom: 3px; left: 3px;
+      background: rgba(16, 185, 129, 0.92); color: #052e16;
+      font-size: 0.54rem; font-weight: 900; padding: 1px 4px; border-radius: 4px;
+    }
+    .file-body { flex: 1; min-width: 0; }
+    .file-name {
+      font-size: 0.86rem; font-weight: 800; color: #fff; line-height: 1.3; word-break: break-word;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .file-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 5px; }
+    .tag-cat {
+      background: rgba(59, 130, 246, 0.18); color: #93c5fd;
+      font-size: 0.65rem; font-weight: 800; padding: 2px 7px; border-radius: 6px;
+    }
+    .tag-cat.receipt { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .tag-cat.tax { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .tag-cat.id { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; }
+    .file-meta { font-size: 0.69rem; color: var(--muted); margin-top: 4px; }
+    .fab-cam {
+      position: fixed; bottom: 82px; right: calc(50% - min(240px, 50vw) + 18px); z-index: 45;
+      width: 58px; height: 58px; border-radius: 50%; border: none;
+      background: linear-gradient(135deg, #2563eb, #10b981); color: #fff;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.45); display: grid; place-items: center; cursor: pointer;
+    }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: var(--phone-max); z-index: 40;
+      background: #0f172a; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      padding: 6px 4px calc(8px + env(safe-area-inset-bottom));
+    }
+    .nav-btn {
+      border: none; background: transparent; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; min-height: 48px; font-size: 0.72rem; font-weight: 700; cursor: pointer;
+    }
+    .nav-btn.active { color: var(--primary-bright); }
+    .modal-backdrop {
+      position: fixed; inset: 0; max-width: var(--phone-max); margin: 0 auto;
+      background: rgba(0, 0, 0, 0.78); z-index: 120;
+      display: none; align-items: flex-end; justify-content: center; padding: 10px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%; background: var(--surface-1); border: 1px solid var(--border);
+      border-radius: 22px; padding: 18px; max-height: 90dvh; overflow-y: auto; color: var(--text);
+    }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.74rem; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 10px 12px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--surface-2); color: #fff; font-size: 0.88rem; outline: none;
+    }
+    .btn-primary {
+      width: 100%; border: none; border-radius: 12px; padding: 12px;
+      background: linear-gradient(135deg, #2563eb, #10b981); color: #fff; font-weight: 800; font-size: 0.9rem; cursor: pointer;
+    }
+    .btn-dark {
+      width: 100%; border: 1px solid var(--border); border-radius: 12px; padding: 11px;
+      background: var(--surface-2); color: #fff; font-weight: 700; font-size: 0.84rem; cursor: pointer;
+    }
+    .menu-group {
+      background: var(--surface-1); border: 1px solid var(--border); border-radius: 16px; padding: 4px 14px; margin-bottom: 12px;
+    }
+    .menu-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 13px 0; border-bottom: 1px solid var(--border); cursor: pointer;
+    }
+    .menu-row:last-child { border-bottom: none; }
+    .menu-left { display: flex; align-items: center; gap: 11px; font-size: 0.88rem; font-weight: 600; }
+    .menu-right { font-size: 0.76rem; color: var(--muted); }
+    .spinner {
+      width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,0.25);
+      border-top-color: #60a5fa; border-radius: 50%; animation: spin .75s linear infinite; display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .toast {
+      position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%);
+      background: #10b981; color: #052e16; padding: 9px 16px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 800; z-index: 250; opacity: 0; pointer-events: none;
+      transition: opacity .2s; max-width: calc(var(--phone-max) - 32px); text-align: center;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <input type="file" id="nativeCameraInput" accept="image/*" capture="environment" style="display:none;" />
+  <input type="file" id="uploadFilesInput" accept="image/*,application/pdf,.pdf" multiple style="display:none;" />
+
+  <div class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <div class="auth-logo">☁️</div>
+      <h2 style="font-size:1.3rem;font-weight:900;margin-bottom:6px;">CloudVault</h2>
+      <p style="font-size:0.82rem;color:var(--muted);line-height:1.45;margin-bottom:16px;">
+        <strong>Lossless Cloud File &amp; Document Storage</strong> — store receipts, tax declarations, IDs, and photos in 100% original quality with smart auto-naming and phone-loss recovery by email.
+      </p>
+      <form id="vaultLoginForm">
+        <div class="field">
+          <label for="vaultEmailInput">Your Recovery Email Address</label>
+          <input type="email" id="vaultEmailInput" required placeholder="you@gmail.com" autocomplete="email" />
+        </div>
+        <button type="submit" class="btn-primary">Open CloudVault</button>
+      </form>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand-pill">
+        <span class="brand-dot" id="cloudStatusDot"></span>
+        <span class="brand-title" id="headerAccountTitle">CloudVault</span>
+      </div>
+      <button type="button" class="sync-pill" id="syncCloudNowBtn">
+        <span>☁️</span><span id="syncStatusText">Synced</span>
+      </button>
+    </div>
+    <div class="search-box">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="search" id="searchFilesInput" placeholder="Search by auto-name, receipt, tax, TIN, date, amount..." />
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="tab-vault" class="tab-panel active">
+      <div class="vault-banner">
+        <div class="vault-banner-top">
+          <div>
+            <div class="vault-badge">✓ 100% Original Quality • Zero Compression</div>
+            <h3 style="font-size:1.05rem;font-weight:800;">CloudVault Storage</h3>
+            <p style="font-size:0.74rem;color:var(--muted);margin-top:3px;">Auto-detects Receipt, Tax Declaration, Invoice &amp; ID names</p>
+          </div>
+          <span style="font-size:1.8rem;">🛡️</span>
+        </div>
+        <div class="vault-stats">
+          <div class="v-stat"><strong id="statTotalFiles">0</strong><span>Cloud Files</span></div>
+          <div class="v-stat"><strong id="statTotalSize">0 MB</strong><span>Original Size</span></div>
+          <div class="v-stat"><strong id="statBackedUpCount">0</strong><span>Backed Up</span></div>
+        </div>
+      </div>
+
+      <div class="capture-row">
+        <button type="button" class="cap-card" id="openCameraCardBtn">
+          <div class="cap-ico" style="background:rgba(37,99,235,0.2);color:#60a5fa;">📷</div>
+          <div>
+            <div class="cap-title">Take Photo</div>
+            <div class="cap-sub">Full-res + Auto-Name</div>
+          </div>
+        </button>
+        <button type="button" class="cap-card" id="openUploadCardBtn">
+          <div class="cap-ico" style="background:rgba(16,185,129,0.2);color:#34d399;">📤</div>
+          <div>
+            <div class="cap-title">Upload Files</div>
+            <div class="cap-sub">Original Photos / PDF</div>
+          </div>
+        </button>
+      </div>
+
+      <div class="cat-strip" id="categoryFilterStrip">
+        <button type="button" class="cat-chip active" data-cat="all">All Files</button>
+        <button type="button" class="cat-chip" data-cat="Receipt">🧾 Receipts</button>
+        <button type="button" class="cat-chip" data-cat="Tax Declaration">🏛️ Tax Declarations</button>
+        <button type="button" class="cat-chip" data-cat="Invoice">📄 Invoices</button>
+        <button type="button" class="cat-chip" data-cat="ID / Certificate">🪪 IDs &amp; Certs</button>
+        <button type="button" class="cat-chip" data-cat="Photo / Document">🖼️ Photos &amp; Docs</button>
+      </div>
+
+      <div class="sec-head">
+        <h3 id="vaultListHeading">All Cloud Files (0)</h3>
+      </div>
+
+      <div id="vaultFilesList"></div>
+    </section>
+
+    <section id="tab-folders" class="tab-panel">
+      <div class="sec-head"><h3>Auto-Organized Folders</h3></div>
+      <div id="autoFoldersList"></div>
+    </section>
+
+    <section id="tab-account" class="tab-panel">
+      <div class="vault-banner">
+        <div class="vault-badge">☁️ Cross-Device Phone-Loss Protection</div>
+        <h3 style="font-size:1.05rem;font-weight:800;" id="accountEmailDisplay">Not signed in</h3>
+        <p style="font-size:0.76rem;color:var(--muted);margin-top:4px;line-height:1.45;">
+          If your phone is lost or replaced, install CloudVault on your new phone and sign in with this exact email address to recover every original file.
+        </p>
+      </div>
+
+      <div class="menu-group">
+        <div class="menu-row" id="accForceSyncRow">
+          <div class="menu-left"><span>🔄</span><span>Sync &amp; Restore from Cloud Now</span></div>
+          <span class="menu-right" id="accSyncState">Ready &rsaquo;</span>
+        </div>
+        <div class="menu-row" id="accCloudCfgRow">
+          <div class="menu-left"><span>⚙️</span><span>Supabase Cloud Storage Settings</span></div>
+          <span class="menu-right">Configure &rsaquo;</span>
+        </div>
+        <div class="menu-row" id="accExportIndexRow">
+          <div class="menu-left"><span>📦</span><span>Download Vault Backup Index (.json)</span></div>
+          <span class="menu-right">&rsaquo;</span>
+        </div>
+        <div class="menu-row" id="accSwitchUserRow">
+          <div class="menu-left"><span style="color:#fda4af;">🚪</span><span style="color:#fda4af;">Sign Out / Switch Email</span></div>
+          <span class="menu-right">&rsaquo;</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <button type="button" class="fab-cam" id="fabCameraBtn" title="Take Original Photo">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+  </button>
+
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-tab="vault">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>
+      <span>Cloud Files</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="folders">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      <span>Folders</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="account">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Recovery</span>
+    </button>
+  </nav>
+
+  <div class="modal-backdrop" id="vaultModal">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="font-size:1rem;font-weight:800;" id="vaultModalTitle">File Details</h3>
+        <button type="button" id="closeVaultModalBtn" style="border:none;background:none;color:#fff;font-size:1.3rem;cursor:pointer;">✕</button>
+      </div>
+      <div id="vaultModalBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const CLOUD_CFG_KEY = 'cloudvault_supabase_cfg_v1';
+    const USER_SESSION_KEY = 'cloudvault_user_session_v1';
+    const LOCAL_INDEX_PREFIX = 'cloudvault_items_';
+
+    const DEFAULT_CLOUD_CFG = {
+      url: 'https://ountphcktxobbfqnstcz.supabase.co',
+      anonKey: 'sb_publishable_k0JCz8wlSESE40uqhoy5TA_b_U0Ro6X',
+      bucket: 'cloud_vault_files',
+      table: 'cloud_vault_items'
+    };
+
+    function loadCloudCfg() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || '{}');
+        return {
+          url: (stored.url || DEFAULT_CLOUD_CFG.url).trim().replace(/\/+$/, ''),
+          anonKey: (stored.anonKey || DEFAULT_CLOUD_CFG.anonKey).trim(),
+          bucket: (stored.bucket || DEFAULT_CLOUD_CFG.bucket).trim(),
+          table: (stored.table || DEFAULT_CLOUD_CFG.table).trim()
+        };
+      } catch (_) {
+        return Object.assign({}, DEFAULT_CLOUD_CFG);
+      }
+    }
+
+    let cloudCfg = loadCloudCfg();
+    let session = JSON.parse(localStorage.getItem(USER_SESSION_KEY) || 'null');
+    let vaultItems = [];
+    let activeCategory = 'all';
+    let syncBusy = false;
+
+    function openBlobDb() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open('CloudVaultOfflineBlobs', 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('blobs')) db.createObjectStore('blobs');
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveLocalBlob(id, blob) {
+      try {
+        const db = await openBlobDb();
+        await new Promise((res, rej) => {
+          const tx = db.transaction('blobs', 'readwrite');
+          tx.objectStore('blobs').put(blob, id);
+          tx.oncomplete = () => res();
+          tx.onerror = () => rej(tx.error);
+        });
+      } catch (_) {}
+    }
+
+    async function getLocalBlob(id) {
+      try {
+        const db = await openBlobDb();
+        return await new Promise((res) => {
+          const tx = db.transaction('blobs', 'readonly');
+          const req = tx.objectStore('blobs').get(id);
+          req.onsuccess = () => res(req.result || null);
+          req.onerror = () => res(null);
+        });
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async function deleteLocalBlob(id) {
+      try {
+        const db = await openBlobDb();
+        const tx = db.transaction('blobs', 'readwrite');
+        tx.objectStore('blobs').delete(id);
+      } catch (_) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    function escapeHtml(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
+    function formatBytes(bytes) {
+      const b = Number(bytes) || 0;
+      if (b >= 1048576) return (b / 1048576).toFixed(2) + ' MB';
+      return Math.max(1, Math.round(b / 1024)) + ' KB';
+    }
+
+    function todayIso() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function saveLocalIndex() {
+      if (!session || !session.email) return;
+      try { localStorage.setItem(LOCAL_INDEX_PREFIX + session.email, JSON.stringify(vaultItems)); } catch (_) {}
+    }
+
+    function loadLocalIndex() {
+      if (!session || !session.email) return [];
+      try { return JSON.parse(localStorage.getItem(LOCAL_INDEX_PREFIX + session.email) || '[]'); } catch (_) { return []; }
+    }
+
+    function buildSmartFileName(ocrText, originalFilename, mimeType) {
+      const raw = String(ocrText || '').replace(/\s+/g, ' ').trim();
+      const extMatch = String(originalFilename || '').match(/\.([a-z0-9]{2,5})$/i);
+      const ext = extMatch ? extMatch[1].toLowerCase() : (mimeType && mimeType.includes('pdf') ? 'pdf' : 'jpg');
+
+      let category = 'Photo / Document';
+      let prefix = 'Document';
+
+      if (/\b(?:tax\s*declaration|tax\s*return|vat\s*declaration|withholding\s*tax|income\s*tax|revenue\s*authority|mor\b|erca\b|tin\s*(?:no|number|:)|taxpayer|declaration\s*number|assessment)\b/i.test(raw)) {
+        category = 'Tax Declaration';
+        prefix = 'Tax_Declaration';
+      } else if (/\b(?:receipt|telebirr|commercial\s*bank|cbe\b|abyssinia|awash|dashen|transaction\s*(?:id|no|number)|paid\s*etb|debited|credited|payment\s*information|pos\s*receipt|fiscal|fs\s*no)\b/i.test(raw)) {
+        category = 'Receipt';
+        prefix = 'Receipt';
+      } else if (/\b(?:invoice|proforma|bill\s*to|total\s*amount|subtotal|vat\s*15%|purchase\s*order|quotation)\b/i.test(raw)) {
+        category = 'Invoice';
+        prefix = 'Invoice';
+      } else if (/\b(?:passport|driver\s*licen[sc]e|identity\s*card|national\s*id|fayda|certificate|diploma|degree|transcript|birth\s*certificate)\b/i.test(raw)) {
+        category = 'ID / Certificate';
+        prefix = 'ID_Certificate';
+      }
+
+      let entity = '';
+      const tinMatch = /\bTIN\s*[:#\-]?\s*([0-9]{7,13})\b/i.exec(raw);
+      if (tinMatch) entity = 'TIN-' + tinMatch[1];
+      else if (/telebirr/i.test(raw)) entity = 'Telebirr';
+      else if (/commercial\s*bank|cbe\b/i.test(raw)) entity = 'CBE';
+      else if (/abyssinia/i.test(raw)) entity = 'Abyssinia';
+      else if (/awash/i.test(raw)) entity = 'Awash';
+      else if (/dashen/i.test(raw)) entity = 'Dashen';
+      else if (/ethio\s*djibouti|railway/i.test(raw)) entity = 'Ethio_Railway';
+      else if (/ethio\s*telecom/i.test(raw)) entity = 'Ethio_Telecom';
+
+      let detail = '';
+      const amtMatch = /\b(?:ETB|Birr|USD)\s*([0-9][0-9,]*(?:\.\d{1,2})?)/i.exec(raw);
+      const refMatch = /\b(?:FT[0-9A-Z]{8,14}|DK[0-9A-Z]{7,12}|FS\s*No\.?\s*[:\-]?\s*[0-9]{4,12}|Ref\s*[:#\-]?\s*[A-Z0-9]{5,16})\b/i.exec(raw);
+      if (amtMatch && amtMatch[1]) detail = 'ETB-' + amtMatch[1].replace(/,/g, '');
+      else if (refMatch && refMatch[0]) detail = refMatch[0].replace(/[^A-Za-z0-9]+/g, '-');
+
+      let docDate = todayIso();
+      const dmyMatch = /\b(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})\b/.exec(raw);
+      const ymdMatch = /\b(20\d{2})[\/\-](\d{1,2})[\/\-](\d{1,2})\b/.exec(raw);
+      if (ymdMatch) docDate = `${ymdMatch[1]}-${ymdMatch[2].padStart(2, '0')}-${ymdMatch[3].padStart(2, '0')}`;
+      else if (dmyMatch) docDate = `${dmyMatch[3]}-${dmyMatch[2].padStart(2, '0')}-${dmyMatch[1].padStart(2, '0')}`;
+
+      const autoName = `${[prefix, entity, detail, docDate].filter(Boolean).join('_')}.${ext}`;
+      return {
+        autoName,
+        category,
+        detectedDate: docDate,
+        detectedAmount: amtMatch ? `ETB ${amtMatch[1]}` : '',
+        detectedRef: refMatch ? refMatch[0].trim() : ''
+      };
+    }
+
+    async function extractTextForAutoName(file) {
+      try {
+        if (!file || !file.type || !file.type.startsWith('image/') || !window.Tesseract) return '';
+        const dataUrl = await new Promise((res, rej) => {
+          const r = new FileReader();
+          r.onload = () => res(r.result);
+          r.onerror = rej;
+          r.readAsDataURL(file);
+        });
+        const img = await new Promise((res, rej) => {
+          const im = new Image();
+          im.onload = () => res(im);
+          im.onerror = rej;
+          im.src = dataUrl;
+        });
+        const scale = Math.min(1, 1200 / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        const result = await window.Tesseract.recognize(c, 'eng');
+        return (result && result.data && result.data.text ? result.data.text : '').trim();
+      } catch (_) {
+        return '';
+      }
+    }
+
+    async function getImageDimensions(file) {
+      if (!file || !file.type || !file.type.startsWith('image/')) return { width: 0, height: 0 };
+      try {
+        const url = URL.createObjectURL(file);
+        const dims = await new Promise((resolve) => {
+          const im = new Image();
+          im.onload = () => resolve({ width: im.naturalWidth || im.width, height: im.naturalHeight || im.height });
+          im.onerror = () => resolve({ width: 0, height: 0 });
+          im.src = url;
+        });
+        URL.revokeObjectURL(url);
+        return dims;
+      } catch (_) {
+        return { width: 0, height: 0 };
+      }
+    }
+
+    function userFolderSlug(email) {
+      return String(email || 'user').toLowerCase().replace(/[^a-z0-9]+/g, '_');
+    }
+
+    async function uploadOriginalBlobToSupabase(item, blob) {
+      const storagePath = `${userFolderSlug(session.email)}/${item.id}_${item.autoName}`;
+      const uploadUrl = `${cloudCfg.url}/storage/v1/object/${encodeURIComponent(cloudCfg.bucket)}/${storagePath.split('/').map(encodeURIComponent).join('/')}`;
+
+      const res = await fetch(uploadUrl, {
+        method: 'POST',
+        headers: {
+          'apikey': cloudCfg.anonKey,
+          'Authorization': `Bearer ${cloudCfg.anonKey}`,
+          'Content-Type': item.mimeType || 'application/octet-stream',
+          'x-upsert': 'true'
+        },
+        body: blob
+      });
+
+      if (!res.ok) {
+        const errTxt = await res.text();
+        throw new Error(`Storage upload failed (${res.status}): ${errTxt}`);
+      }
+
+      const publicUrl = `${cloudCfg.url}/storage/v1/object/public/${encodeURIComponent(cloudCfg.bucket)}/${storagePath.split('/').map(encodeURIComponent).join('/')}`;
+      const rowPayload = [{
+        id: item.id,
+        user_email: session.email,
+        auto_name: item.autoName,
+        original_filename: item.originalFilename || item.autoName,
+        doc_category: item.category,
+        detected_date: item.detectedDate,
+        detected_amount: item.detectedAmount,
+        detected_ref: item.detectedRef,
+        ocr_text: (item.ocrText || '').slice(0, 4000),
+        mime_type: item.mimeType,
+        file_size: item.fileSize,
+        width: item.width || 0,
+        height: item.height || 0,
+        storage_path: storagePath,
+        public_url: publicUrl,
+        folder_name: item.category,
+        created_at: item.createdAt
+      }];
+
+      const metaUrl = `${cloudCfg.url}/rest/v1/${encodeURIComponent(cloudCfg.table)}?on_conflict=id`;
+      const metaRes = await fetch(metaUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': cloudCfg.anonKey,
+          'Authorization': `Bearer ${cloudCfg.anonKey}`,
+          'Prefer': 'return=representation,resolution=merge-duplicates'
+        },
+        body: JSON.stringify(rowPayload)
+      });
+
+      if (!metaRes.ok) {
+        const mErr = await metaRes.text();
+        throw new Error(`Metadata sync failed (${metaRes.status}): ${mErr}`);
+      }
+
+      item.storagePath = storagePath;
+      item.publicUrl = publicUrl;
+      item.synced = true;
+      return item;
+    }
+
+    async function syncAllWithCloud(silent = false) {
+      if (!session || !session.email || syncBusy) return;
+      syncBusy = true;
+      const dot = document.getElementById('cloudStatusDot');
+      const statusEl = document.getElementById('syncStatusText');
+      statusEl.textContent = 'Syncing...';
+
+      try {
+        for (const item of vaultItems) {
+          if (!item.synced) {
+            const blob = await getLocalBlob(item.id);
+            if (blob) await uploadOriginalBlobToSupabase(item, blob);
+          }
+        }
+        saveLocalIndex();
+
+        const queryUrl = `${cloudCfg.url}/rest/v1/${encodeURIComponent(cloudCfg.table)}?user_email=eq.${encodeURIComponent(session.email)}&order=created_at.desc`;
+        const res = await fetch(queryUrl, {
+          headers: { 'apikey': cloudCfg.anonKey, 'Authorization': `Bearer ${cloudCfg.anonKey}` }
+        });
+        if (!res.ok) throw new Error(`Cloud fetch error (${res.status})`);
+
+        const remoteRows = await res.json();
+        const mergedMap = new Map();
+        (Array.isArray(remoteRows) ? remoteRows : []).forEach(r => {
+          mergedMap.set(r.id, {
+            id: r.id,
+            autoName: r.auto_name,
+            originalFilename: r.original_filename,
+            category: r.doc_category || 'Photo / Document',
+            detectedDate: r.detected_date || '',
+            detectedAmount: r.detected_amount || '',
+            detectedRef: r.detected_ref || '',
+            ocrText: r.ocr_text || '',
+            mimeType: r.mime_type || 'image/jpeg',
+            fileSize: Number(r.file_size) || 0,
+            width: Number(r.width) || 0,
+            height: Number(r.height) || 0,
+            storagePath: r.storage_path,
+            publicUrl: r.public_url,
+            createdAt: r.created_at,
+            synced: true
+          });
+        });
+
+        vaultItems.forEach(local => { if (!mergedMap.has(local.id)) mergedMap.set(local.id, local); });
+        vaultItems = Array.from(mergedMap.values()).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        saveLocalIndex();
+        renderVault();
+
+        dot.classList.remove('offline');
+        statusEl.textContent = 'Cloud Synced';
+        document.getElementById('accSyncState').textContent = 'Up to date ›';
+        if (!silent) showToast(`Cloud synced (${vaultItems.length} files)`);
+      } catch (err) {
+        dot.classList.add('offline');
+        statusEl.textContent = 'Local + Queued';
+        document.getElementById('accSyncState').textContent = 'Pending sync ›';
+        if (!silent) showToast(err.message || 'Cloud sync check failed');
+      } finally {
+        syncBusy = false;
+      }
+    }
+
+    const vaultModal = document.getElementById('vaultModal');
+    const vaultModalTitle = document.getElementById('vaultModalTitle');
+    const vaultModalBody = document.getElementById('vaultModalBody');
+    document.getElementById('closeVaultModalBtn').addEventListener('click', () => vaultModal.classList.remove('open'));
+
+    async function ingestOriginalFiles(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+
+      vaultModalTitle.textContent = 'Analyzing & Naming Original File...';
+      vaultModalBody.innerHTML = `
+        <div style="text-align:center;padding:24px 10px;">
+          <div class="spinner" style="width:32px;height:32px;margin-bottom:12px;"></div>
+          <div style="font-size:0.92rem;font-weight:800;">Reading document &amp; preserving 100% original quality...</div>
+          <div style="font-size:0.78rem;color:var(--muted);margin-top:6px;">Detecting Receipt, Tax Declaration, Invoice, or ID</div>
+        </div>
+      `;
+      vaultModal.classList.add('open');
+
+      for (let idx = 0; idx < files.length; idx++) {
+        const rawFile = files[idx];
+        const dims = await getImageDimensions(rawFile);
+        const ocrText = await extractTextForAutoName(rawFile);
+        const smart = buildSmartFileName(ocrText, rawFile.name, rawFile.type);
+        if (files.length === 1) await showConfirmAutoNameDialog(rawFile, smart, ocrText, dims);
+        else await finalizeAndStoreOriginalFile(rawFile, smart.autoName, smart.category, ocrText, dims, smart);
+      }
+    }
+
+    function showConfirmAutoNameDialog(rawFile, smart, ocrText, dims) {
+      return new Promise((resolve) => {
+        const previewUrl = rawFile.type.startsWith('image/') ? URL.createObjectURL(rawFile) : '';
+        vaultModalTitle.textContent = 'Save Original File to CloudVault';
+        vaultModalBody.innerHTML = `
+          ${previewUrl ? `<img src="${previewUrl}" style="width:100%;max-height:200px;object-fit:contain;background:#070b14;border-radius:12px;margin-bottom:12px;border:1px solid var(--border);" />` : ''}
+          <div style="display:flex;justify-content:space-between;font-size:0.74rem;color:#6ee7b7;background:rgba(16,185,129,0.12);padding:8px 10px;border-radius:10px;margin-bottom:12px;">
+            <span>✓ Original Quality Preserved</span>
+            <span>${formatBytes(rawFile.size)}${dims.width ? ` • ${dims.width}×${dims.height}px` : ''}</span>
+          </div>
+          <div class="field">
+            <label for="autoNameEditInput">Auto-Generated File Name (Editable)</label>
+            <input type="text" id="autoNameEditInput" value="${escapeHtml(smart.autoName)}" />
+          </div>
+          <div class="field">
+            <label for="autoCatSelect">Document Category</label>
+            <select id="autoCatSelect">
+              <option value="Receipt" ${smart.category === 'Receipt' ? 'selected' : ''}>🧾 Receipt</option>
+              <option value="Tax Declaration" ${smart.category === 'Tax Declaration' ? 'selected' : ''}>🏛️ Tax Declaration</option>
+              <option value="Invoice" ${smart.category === 'Invoice' ? 'selected' : ''}>📄 Invoice</option>
+              <option value="ID / Certificate" ${smart.category === 'ID / Certificate' ? 'selected' : ''}>🪪 ID / Certificate</option>
+              <option value="Photo / Document" ${smart.category === 'Photo / Document' ? 'selected' : ''}>🖼️ Photo / Document</option>
+            </select>
+          </div>
+          <button type="button" class="btn-primary" id="confirmUploadCloudBtn">☁️ Save Original to CloudVault</button>
+        `;
+
+        vaultModalBody.querySelector('#confirmUploadCloudBtn').addEventListener('click', async () => {
+          const btn = vaultModalBody.querySelector('#confirmUploadCloudBtn');
+          btn.disabled = true;
+          btn.textContent = 'Uploading original file to cloud...';
+          const finalName = vaultModalBody.querySelector('#autoNameEditInput').value.trim() || smart.autoName;
+          const finalCat = vaultModalBody.querySelector('#autoCatSelect').value;
+          if (previewUrl) URL.revokeObjectURL(previewUrl);
+          await finalizeAndStoreOriginalFile(rawFile, finalName, finalCat, ocrText, dims, smart);
+          vaultModal.classList.remove('open');
+          resolve();
+        });
+      });
+    }
+
+    async function finalizeAndStoreOriginalFile(rawFile, autoName, category, ocrText, dims, smart) {
+      const id = 'cv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      const item = {
+        id,
+        autoName,
+        originalFilename: rawFile.name || autoName,
+        category,
+        detectedDate: smart.detectedDate || todayIso(),
+        detectedAmount: smart.detectedAmount || '',
+        detectedRef: smart.detectedRef || '',
+        ocrText: ocrText || '',
+        mimeType: rawFile.type || 'image/jpeg',
+        fileSize: rawFile.size,
+        width: dims.width || 0,
+        height: dims.height || 0,
+        storagePath: '',
+        publicUrl: '',
+        createdAt: new Date().toISOString(),
+        synced: false
+      };
+
+      await saveLocalBlob(id, rawFile);
+      vaultItems.unshift(item);
+      saveLocalIndex();
+      renderVault();
+
+      try {
+        await uploadOriginalBlobToSupabase(item, rawFile);
+        saveLocalIndex();
+        renderVault();
+        showToast(`Saved to CloudVault: ${autoName}`);
+      } catch (_) {
+        showToast('Saved locally (will auto-upload to cloud when online)');
+      }
+    }
+
+    function renderVault() {
+      const q = (document.getElementById('searchFilesInput').value || '').toLowerCase().trim();
+      const filtered = vaultItems.filter(item => {
+        if (activeCategory !== 'all' && item.category !== activeCategory) return false;
+        if (!q) return true;
+        return `${item.autoName} ${item.category} ${item.detectedDate} ${item.detectedAmount} ${item.detectedRef} ${item.ocrText}`.toLowerCase().includes(q);
+      });
+
+      const totalBytes = vaultItems.reduce((sum, it) => sum + (Number(it.fileSize) || 0), 0);
+      const syncedCount = vaultItems.filter(it => it.synced).length;
+
+      document.getElementById('statTotalFiles').textContent = vaultItems.length;
+      document.getElementById('statTotalSize').textContent = formatBytes(totalBytes);
+      document.getElementById('statBackedUpCount').textContent = `${syncedCount}/${vaultItems.length}`;
+      document.getElementById('vaultListHeading').textContent = `${activeCategory === 'all' ? 'All Cloud Files' : activeCategory} (${filtered.length})`;
+
+      const listEl = document.getElementById('vaultFilesList');
+      if (!filtered.length) {
+        listEl.innerHTML = `
+          <div style="background:var(--surface-1);border:1px dashed var(--border);border-radius:18px;padding:32px 18px;text-align:center;color:var(--muted);">
+            <div style="font-size:2rem;margin-bottom:8px;">☁️</div>
+            <div style="font-size:0.9rem;font-weight:700;color:#fff;margin-bottom:4px;">No files in this view yet</div>
+            <div style="font-size:0.78rem;">Tap <strong>Take Photo</strong> or <strong>Upload Files</strong> to store receipts, tax declarations, and documents in original quality.</div>
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = filtered.map(item => {
+          const catClass = item.category === 'Receipt' ? 'receipt' : (item.category === 'Tax Declaration' ? 'tax' : (item.category === 'ID / Certificate' ? 'id' : ''));
+          const isImg = (item.mimeType || '').startsWith('image/');
+          const thumbHtml = isImg && item.publicUrl ? `<img src="${escapeHtml(item.publicUrl)}" alt="" loading="lazy" />` : `<span style="font-size:1.5rem;">${isImg ? '🖼️' : '📄'}</span>`;
+          return `
+            <div class="file-card" data-open-id="${item.id}">
+              <div class="file-thumb-wrap">${thumbHtml}<span class="file-orig-tag">ORIG</span></div>
+              <div class="file-body">
+                <div class="file-name">${escapeHtml(item.autoName)}</div>
+                <div class="file-tags">
+                  <span class="tag-cat ${catClass}">${escapeHtml(item.category)}</span>
+                  <span style="font-size:0.68rem;color:${item.synced ? '#6ee7b7' : '#fbbf24'};font-weight:700;">${item.synced ? '☁️ Cloud' : '⏳ Queued'}</span>
+                </div>
+                <div class="file-meta">${formatBytes(item.fileSize)}${item.width ? ` • ${item.width}×${item.height}px` : ''} • ${escapeHtml(item.detectedDate || item.createdAt.slice(0, 10))}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        listEl.querySelectorAll('[data-open-id]').forEach(card => card.addEventListener('click', () => openVaultItemViewer(card.dataset.openId)));
+      }
+
+      const cats = ['Receipt', 'Tax Declaration', 'Invoice', 'ID / Certificate', 'Photo / Document'];
+      const icons = { 'Receipt': '🧾', 'Tax Declaration': '🏛️', 'Invoice': '📄', 'ID / Certificate': '🪪', 'Photo / Document': '🖼️' };
+      document.getElementById('autoFoldersList').innerHTML = cats.map(c => {
+        const count = vaultItems.filter(it => it.category === c).length;
+        const size = vaultItems.filter(it => it.category === c).reduce((s, it) => s + (Number(it.fileSize) || 0), 0);
+        return `
+          <div class="menu-group" style="margin-bottom:10px;">
+            <div class="menu-row" data-jump-cat="${c}">
+              <div class="menu-left">
+                <span style="font-size:1.3rem;">${icons[c]}</span>
+                <div>
+                  <div style="font-size:0.9rem;font-weight:800;">${c}s</div>
+                  <div style="font-size:0.72rem;color:var(--muted);">${count} file(s) • ${formatBytes(size)}</div>
+                </div>
+              </div>
+              <span class="menu-right">Open &rsaquo;</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('[data-jump-cat]').forEach(row => {
+        row.addEventListener('click', () => {
+          activeCategory = row.dataset.jumpCat;
+          document.querySelectorAll('#categoryFilterStrip .cat-chip').forEach(ch => ch.classList.toggle('active', ch.dataset.cat === activeCategory));
+          switchTab('vault');
+          renderVault();
+        });
+      });
+    }
+
+    async function openVaultItemViewer(id) {
+      const item = vaultItems.find(it => it.id === id);
+      if (!item) return;
+      const localBlob = await getLocalBlob(item.id);
+      const viewUrl = localBlob ? URL.createObjectURL(localBlob) : item.publicUrl;
+      const isImg = (item.mimeType || '').startsWith('image/');
+
+      vaultModalTitle.textContent = item.category;
+      vaultModalBody.innerHTML = `
+        ${isImg && viewUrl ? `<img src="${viewUrl}" style="width:100%;max-height:46dvh;object-fit:contain;background:#070b14;border-radius:14px;margin-bottom:12px;border:1px solid var(--border);" />` : ''}
+        <div class="field">
+          <label for="viewerRenameInput">File Name</label>
+          <input type="text" id="viewerRenameInput" value="${escapeHtml(item.autoName)}" />
+        </div>
+        <div style="font-size:0.76rem;color:var(--muted);margin-bottom:12px;line-height:1.5;">
+          <strong>Quality:</strong> 100% Original (${formatBytes(item.fileSize)}${item.width ? `, ${item.width}×${item.height}px` : ''})<br/>
+          <strong>Status:</strong> ${item.synced ? '☁️ Backed up in CloudVault' : '⏳ Waiting for network sync'}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+          <button type="button" class="btn-primary" id="downloadOriginalBtn">⬇️ Download Original</button>
+          <button type="button" class="btn-dark" id="shareOriginalBtn">📤 Share File</button>
+        </div>
+        ${item.ocrText ? `<div class="field" style="margin-top:10px;"><label>Extracted Document Text</label><textarea rows="4" readonly>${escapeHtml(item.ocrText)}</textarea></div>` : ''}
+        <button type="button" class="btn-dark" id="deleteVaultItemBtn" style="color:#fda4af;border-color:#7f1d1d;">🗑️ Delete File</button>
+      `;
+
+      vaultModalBody.querySelector('#viewerRenameInput').addEventListener('change', async (e) => {
+        const newName = e.target.value.trim();
+        if (!newName) return;
+        item.autoName = newName;
+        item.synced = false;
+        saveLocalIndex();
+        renderVault();
+        await syncAllWithCloud(true);
+        showToast('File renamed');
+      });
+
+      vaultModalBody.querySelector('#downloadOriginalBtn').addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.href = viewUrl;
+        a.download = item.autoName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast('Downloading original file...');
+      });
+
+      vaultModalBody.querySelector('#shareOriginalBtn').addEventListener('click', async () => {
+        try {
+          const blob = localBlob || await (await fetch(item.publicUrl)).blob();
+          const file = new File([blob], item.autoName, { type: item.mimeType || 'image/jpeg' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ title: item.autoName, files: [file] });
+            return;
+          }
+        } catch (_) {}
+        if (item.publicUrl && navigator.clipboard) {
+          await navigator.clipboard.writeText(item.publicUrl);
+          showToast('Cloud file link copied');
+        }
+      });
+
+      vaultModalBody.querySelector('#deleteVaultItemBtn').addEventListener('click', async () => {
+        if (!confirm(`Delete "${item.autoName}" from CloudVault and device?`)) return;
+        await deleteLocalBlob(item.id);
+        vaultItems = vaultItems.filter(it => it.id !== item.id);
+        saveLocalIndex();
+        renderVault();
+        vaultModal.classList.remove('open');
+        try {
+          if (item.storagePath) {
+            await fetch(`${cloudCfg.url}/storage/v1/object/${encodeURIComponent(cloudCfg.bucket)}/${item.storagePath.split('/').map(encodeURIComponent).join('/')}`, {
+              method: 'DELETE',
+              headers: { 'apikey': cloudCfg.anonKey, 'Authorization': `Bearer ${cloudCfg.anonKey}` }
+            });
+          }
+          await fetch(`${cloudCfg.url}/rest/v1/${encodeURIComponent(cloudCfg.table)}?id=eq.${encodeURIComponent(item.id)}`, {
+            method: 'DELETE',
+            headers: { 'apikey': cloudCfg.anonKey, 'Authorization': `Bearer ${cloudCfg.anonKey}` }
+          });
+        } catch (_) {}
+        showToast('Deleted from CloudVault');
+      });
+
+      vaultModal.classList.add('open');
+    }
+
+    document.getElementById('fabCameraBtn').addEventListener('click', () => document.getElementById('nativeCameraInput').click());
+    document.getElementById('openCameraCardBtn').addEventListener('click', () => document.getElementById('nativeCameraInput').click());
+    document.getElementById('openUploadCardBtn').addEventListener('click', () => document.getElementById('uploadFilesInput').click());
+
+    document.getElementById('nativeCameraInput').addEventListener('change', async (e) => {
+      await ingestOriginalFiles(e.target.files);
+      e.target.value = '';
+    });
+
+    document.getElementById('uploadFilesInput').addEventListener('change', async (e) => {
+      await ingestOriginalFiles(e.target.files);
+      e.target.value = '';
+    });
+
+    document.querySelectorAll('#categoryFilterStrip .cat-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('#categoryFilterStrip .cat-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        activeCategory = chip.dataset.cat;
+        renderVault();
+      });
+    });
+
+    document.getElementById('searchFilesInput').addEventListener('input', renderVault);
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      const p = document.getElementById('tab-' + tabName);
+      const n = document.querySelector(`.nav-btn[data-tab="${tabName}"]`);
+      if (p) p.classList.add('active');
+      if (n) n.classList.add('active');
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    document.getElementById('syncCloudNowBtn').addEventListener('click', () => syncAllWithCloud(false));
+    document.getElementById('accForceSyncRow').addEventListener('click', () => syncAllWithCloud(false));
+
+    document.getElementById('accCloudCfgRow').addEventListener('click', () => {
+      vaultModalTitle.textContent = 'Supabase Cloud Configuration';
+      vaultModalBody.innerHTML = `
+        <div class="field"><label for="cfgSbUrl">Supabase Project URL</label><input type="url" id="cfgSbUrl" value="${escapeHtml(cloudCfg.url)}" /></div>
+        <div class="field"><label for="cfgSbKey">Supabase Publishable / Anon Key</label><input type="text" id="cfgSbKey" value="${escapeHtml(cloudCfg.anonKey)}" /></div>
+        <div class="field"><label for="cfgSbBucket">Storage Bucket Name</label><input type="text" id="cfgSbBucket" value="${escapeHtml(cloudCfg.bucket)}" /></div>
+        <button type="button" class="btn-primary" id="saveSbCfgBtn">Save &amp; Sync</button>
+      `;
+      vaultModalBody.querySelector('#saveSbCfgBtn').addEventListener('click', async () => {
+        cloudCfg.url = vaultModalBody.querySelector('#cfgSbUrl').value.trim().replace(/\/+$/, '');
+        cloudCfg.anonKey = vaultModalBody.querySelector('#cfgSbKey').value.trim();
+        cloudCfg.bucket = vaultModalBody.querySelector('#cfgSbBucket').value.trim() || 'cloud_vault_files';
+        localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudCfg));
+        vaultModal.classList.remove('open');
+        await syncAllWithCloud(false);
+      });
+      vaultModal.classList.add('open');
+    });
+
+    document.getElementById('accExportIndexRow').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify({ account: session.email, exportedAt: new Date().toISOString(), files: vaultItems }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `CloudVault-backup-${todayIso()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Backup index exported');
+    });
+
+    function activateUserSession(sess) {
+      session = sess;
+      localStorage.setItem(USER_SESSION_KEY, JSON.stringify(sess));
+      document.getElementById('authScreen').classList.remove('open');
+      document.getElementById('headerAccountTitle').textContent = 'CloudVault';
+      document.getElementById('accountEmailDisplay').textContent = sess.email;
+      vaultItems = loadLocalIndex();
+      renderVault();
+      syncAllWithCloud(true);
+    }
+
+    document.getElementById('vaultLoginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('vaultEmailInput').value.trim().toLowerCase();
+      if (!email) return;
+      activateUserSession({ email });
+    });
+
+    document.getElementById('accSwitchUserRow').addEventListener('click', () => {
+      localStorage.removeItem(USER_SESSION_KEY);
+      session = null;
+      document.getElementById('authScreen').classList.add('open');
+    });
+
+    window.addEventListener('online', () => syncAllWithCloud(true));
+
+    if (session && session.email) activateUserSession(session);
+    else document.getElementById('authScreen').classList.add('open');
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "name": "CloudVault — Lossless Cloud File & Document Storage",
+  "short_name": "CloudVault",
+  "start_url": "./index.html",
+  "id": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1120",
+  "theme_color": "#0f172a",
+  "description": "Store receipts, tax declarations, IDs, and photos in 100% original quality with smart auto-naming and phone-loss cloud recovery.",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
