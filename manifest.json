@@ -1,14 +1,10 @@
 {
-  "name": "CloudVault — Lossless Cloud File & Document Storage",
-  "short_name": "CloudVault",
+  "name": "SmartScan Pro — Edge Document Scanner",
+  "short_name": "SmartScan Pro",
   "start_url": "./index.html",
-  "id": "./",
-  "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#0b1120",
-  "theme_color": "#0f172a",
-  "description": "Store receipts, tax declarations, IDs, and photos in 100% original quality with smart auto-naming and phone-loss cloud recovery.",
+  "background_color": "#141619",
+  "theme_color": "#141619",
   "icons": [
     {
       "src": "icon-192.png",
@@ -28,5 +24,13 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "description": "Edge-detecting document scanner, filters, OCR and PDF export — works offline.",
+  "id": "./",
+  "scope": "./",
+  "orientation": "portrait",
+  "categories": [
+    "productivity",
+    "utilities"
   ]
 }
