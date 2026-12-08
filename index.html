@@ -1128,7 +1128,7 @@
       <div class="menu-group">
         <div class="menu-row" id="setUpdateRow">
           <div class="menu-left"><span class="set-ico" style="background:#064e3b;">⬇️</span><span>Check for Updates</span></div>
-          <span class="menu-right"><span id="updateLabel">v6</span> &rsaquo;</span>
+          <span class="menu-right"><span id="updateLabel">v5</span> &rsaquo;</span>
         </div>
         <div class="menu-row" id="setInstallRow" style="display:none;">
           <div class="menu-left"><span class="set-ico">📲</span><span>Install App</span></div>
@@ -2684,6 +2684,24 @@ ${doc.ocrText.slice(0, 1200)}` : '',
 
       drawStudioCanvas();
       showToast('Auto-detected document edges — drag corners or tap ✓');
+
+      // Background smart OCR auto-naming (Receipt, Tax Declaration, Invoice, ID)
+      (async () => {
+        try {
+          if (!window.Tesseract) return;
+          const ocrPreview = warpAndFilterDocument(img, studioSession.corners, 'magic', 950);
+          const res = await window.Tesseract.recognize(ocrPreview, 'eng');
+          const txt = (res && res.data && res.data.text ? res.data.text : '').trim();
+          if (txt && studioSession.currentImg === img) {
+            studioSession.detectedOcrText = txt;
+            const smartTitle = inferSmartDocumentTitle(txt, titlePrefix || 'CloudVault');
+            const titleEl = document.getElementById('studioTitleInput');
+            if (titleEl && /^(?:SmartScan|CloudVault|BookScan|Slides|Whiteboard|ID_Photo|Restored|SmartErase|Formula|StudyNotes)/i.test(titleEl.value.trim())) {
+              titleEl.value = smartTitle;
+            }
+          }
+        } catch (_) {}
+      })();
     }
 
     function refreshFilterThumbs() {
@@ -2910,7 +2928,7 @@ ${doc.ocrText.slice(0, 1200)}` : '',
         filter: studioSession.activeFilter,
         pages: studioSession.processedPages,
         rawPages: studioSession.rawPages,
-        ocrText: ''
+        ocrText: studioSession.detectedOcrText || ''
       };
 
       state.docs.unshift(newDoc);
@@ -3961,7 +3979,7 @@ ${doc.ocrText.slice(0, 1200)}` : '',
           closeCameraInterface();
           openDocumentViewer(state.docs[0].id);
           setTimeout(() => {
-            const ocrBtn = document.getElementById('ocrModalBtn');
+            const ocrBtn = document.getElementById('rvExtractTextBtn');
             if (ocrBtn) ocrBtn.click();
           }, 250);
         } else {
@@ -3984,7 +4002,7 @@ ${doc.ocrText.slice(0, 1200)}` : '',
           if (!latestDoc) openCameraInterface('scan');
           else {
             openDocumentViewer(latestDoc.id);
-            setTimeout(() => { const b = document.getElementById('ocrModalBtn'); if (b) b.click(); }, 250);
+            setTimeout(() => { const b = document.getElementById('rvExtractTextBtn'); if (b) b.click(); }, 250);
           }
         });
         docModal.classList.add('open');
@@ -5308,20 +5326,44 @@ ${doc.ocrText.slice(0, 1200)}` : '',
     });
 
     $id('setEmailRow').addEventListener('click', () => {
-      const body = encodeURIComponent(`\n\n—\nSmartScan Pro ${APP_BUILD}\n${navigator.userAgent}`);
-      window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('SmartScan Pro Support')}&body=${body}`;
+      const body = encodeURIComponent(`\n\n—\nCloudVault ${APP_BUILD}\n${navigator.userAgent}`);
+      window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('CloudVault Support')}&body=${body}`;
     });
 
     // ----- updates -----
     let updateAvailable = null;
+    async function clearCachesAndReload(targetVer) {
+      showToast(`Updating to ${targetVer || APP_BUILD}…`);
+      try {
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map((r) => r.unregister()));
+        }
+        if (window.caches) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k)));
+        }
+      } catch (_) {}
+      location.replace(location.pathname + '?v=' + Date.now() + location.hash);
+    }
+
     async function checkForUpdates(silent) {
       const label = $id('updateLabel');
       if (!silent) label.textContent = 'Checking…';
       try {
-        const res = await fetch('./index.html?check=' + Date.now(), { cache: 'no-store' });
-        if (!res.ok) throw new Error('bad response');
-        const m = (await res.text()).match(/name="app-build" content="([^"]+)"/);
-        const latest = m && m[1];
+        let latest = null;
+        const res = await fetch('./index.html?_u=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          const m = (await res.text()).match(/name="app-build" content="([^"]+)"/);
+          latest = m && m[1];
+        }
+        if (!latest) {
+          const swRes = await fetch('./sw.js?_u=' + Date.now(), { cache: 'no-store' });
+          if (swRes.ok) {
+            const sm = (await swRes.text()).match(/CACHE_NAME\s*=\s*['"][^'"]*?(v\d+)['"]/);
+            latest = sm && sm[1];
+          }
+        }
         if (latest && latest !== APP_BUILD) {
           updateAvailable = latest;
           label.innerHTML = `<span class="warn">Update ${latest}</span>`;
@@ -5329,31 +5371,27 @@ ${doc.ocrText.slice(0, 1200)}` : '',
         } else {
           updateAvailable = null;
           label.textContent = APP_BUILD;
-          if (!silent) showToast(`You’re on the latest version (${APP_BUILD})`);
+          if (!silent) {
+            await clearCachesAndReload(APP_BUILD);
+          }
         }
       } catch (_) {
         label.textContent = APP_BUILD;
-        if (!silent) showToast('Can’t check right now — connect to the internet');
+        if (!silent) showToast('Offline — running ' + APP_BUILD);
       }
     }
     function showUpdateDialog() {
       docModalTitle.textContent = 'Update available';
       docModalBody.innerHTML = `
-        <p class="id-intro">A newer version of SmartScan Pro is ready: <strong>${APP_BUILD}</strong> → <strong>${updateAvailable}</strong>. Your scans stay on your device.</p>
+        <p class="id-intro">A newer version of CloudVault is ready: <strong>${APP_BUILD}</strong> → <strong>${updateAvailable}</strong>. Your cloud &amp; local scans stay safe.</p>
         <button type="button" class="btn-emerald" id="updNow">Update now</button>`;
       docModal.classList.add('open');
-      docModalBody.querySelector('#updNow').addEventListener('click', async () => {
-        showToast('Updating…');
-        try {
-          if ('serviceWorker' in navigator) (await navigator.serviceWorker.getRegistrations()).forEach((r) => r.unregister());
-          if (window.caches) (await caches.keys()).forEach((k) => caches.delete(k));
-        } catch (_) {}
-        location.reload();
-      });
+      docModalBody.querySelector('#updNow').addEventListener('click', () => clearCachesAndReload(updateAvailable));
     }
     $id('setUpdateRow').addEventListener('click', () => {
       if (updateAvailable) showUpdateDialog(); else checkForUpdates(false);
     });
+    try { if (/[?&]_?v=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (_) {}
 
     // ----- install / share / storage -----
     let deferredInstall = null;
