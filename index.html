@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#141619" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>CloudVault — Lossless Cloud Storage &amp; Edge Scanner</title>
+  <title>SmartScan Pro — Edge-Detecting Document Scanner &amp; PDF Studio</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%2310b981'/%3E%3Cpath d='M30 42V30h12M90 42V30H78M30 78v12h12M90 78v12H78' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round'/%3E%3Crect x='36' y='46' width='48' height='28' rx='4' fill='none' stroke='%23fff' stroke-width='6'/%3E%3Cline x1='26' y1='60' x2='94' y2='60' stroke='%23a7f3d0' stroke-width='5'/%3E%3C/svg%3E" />
@@ -45,61 +45,6 @@
       overflow-x: hidden;
       padding-bottom: 88px;
     }
-
-
-    /* ---------- Cloud Account & Sync Overlay / Badges ---------- */
-    .cloud-auth-overlay {
-      position: fixed; inset: 0; max-width: var(--phone-max); margin: 0 auto;
-      background: linear-gradient(165deg, #0b0e14 0%, #131926 55%, #0b0e14 100%);
-      z-index: 220; display: none; flex-direction: column; justify-content: center;
-      padding: 24px 20px;
-    }
-    .cloud-auth-overlay.open { display: flex; }
-    .cloud-auth-card {
-      background: var(--surface-1); border: 1px solid var(--border);
-      border-radius: 22px; padding: 24px 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
-    }
-    .cloud-auth-icon {
-      width: 58px; height: 58px; border-radius: 16px;
-      background: linear-gradient(135deg, #10b981, #2563eb);
-      display: grid; place-items: center; font-size: 1.7rem;
-      margin-bottom: 14px; box-shadow: 0 10px 24px rgba(16, 185, 129, 0.3);
-    }
-    .cloud-pill {
-      display: inline-flex; align-items: center; gap: 5px;
-      border-radius: 999px; padding: 3px 9px; font-size: 0.68rem; font-weight: 800;
-      background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35);
-    }
-    .cloud-pill.offline {
-      background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35);
-    }
-
-
-    .cv-filter-bar {
-      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px;
-      scrollbar-width: none;
-    }
-    .cv-filter-bar::-webkit-scrollbar { display: none; }
-    .cv-fchip {
-      flex-shrink: 0; border: 1px solid var(--border); background: var(--surface-1);
-      color: var(--muted); border-radius: 999px; padding: 6px 12px; font-size: 0.74rem;
-      font-weight: 700; cursor: pointer;
-    }
-    .cv-fchip.active { background: #10b981; border-color: #10b981; color: #052e16; }
-    .cv-sort-select {
-      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
-      border-radius: 9px; padding: 5px 8px; font-size: 0.72rem; font-weight: 700; outline: none;
-    }
-    .cv-auth-tabs {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-      background: var(--surface-2); padding: 4px; border-radius: 12px; margin-bottom: 14px;
-    }
-    .cv-atab {
-      border: none; background: transparent; color: var(--muted);
-      padding: 8px; border-radius: 9px; font-size: 0.8rem; font-weight: 800; cursor: pointer;
-    }
-    .cv-atab.active { background: #10b981; color: #052e16; }
 
     /* ---------- Top Search & Status Header ---------- */
     .topbar {
@@ -808,50 +753,208 @@
       font-size: 0.92rem; font-weight: 800; padding: 14px 0 4px; cursor: pointer;
     }
 
+  
+    /* ---------- Fullscreen CamScanner-Style Record Editor (Images | Markup | Page) ---------- */
+    .rec-editor-overlay {
+      position: fixed; inset: 0; max-width: var(--phone-max); margin: 0 auto;
+      background: #141619; z-index: 102;
+      display: none; flex-direction: column;
+    }
+    .rec-editor-overlay.open { display: flex; }
+
+    .re-topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; background: #191c21; border-bottom: 1px solid var(--border);
+    }
+    .re-close-btn {
+      width: 36px; height: 36px; border-radius: 10px; border: none;
+      background: transparent; color: #f3f4f6; font-size: 1.25rem;
+      display: grid; place-items: center; cursor: pointer;
+    }
+    .re-top-actions { display: flex; align-items: center; gap: 8px; }
+    .re-share-btn {
+      border: 1px solid var(--border); background: var(--surface-2); color: #f3f4f6;
+      border-radius: 9px; padding: 7px 14px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    }
+    .re-done-btn {
+      border: none; background: #14b8a6; color: #042f2e;
+      border-radius: 9px; padding: 7px 16px; font-size: 0.84rem; font-weight: 800; cursor: pointer;
+    }
+
+    .re-stage {
+      flex: 1; position: relative; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 12px 14px 8px;
+      overflow: hidden; background: #101215;
+    }
+    .re-canvas-box {
+      position: relative; max-width: 100%; max-height: calc(100% - 42px);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 10px 32px rgba(0,0,0,0.65); border-radius: 6px; overflow: hidden;
+      background: #fff;
+    }
+    #reMainCanvas {
+      max-width: 100%; max-height: 58dvh; display: block; touch-action: none;
+    }
+    .re-trash-fab {
+      position: absolute; top: 10px; left: 10px; z-index: 4;
+      width: 34px; height: 34px; border-radius: 50%; border: none;
+      background: rgba(20, 22, 25, 0.72); color: #f3f4f6;
+      font-size: 0.95rem; display: grid; place-items: center; cursor: pointer;
+    }
+    .re-trash-fab:active { background: #dc2626; color: #fff; }
+    .re-page-title-tag {
+      position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 17, 21, 0.78); color: #e5e7eb;
+      font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+      pointer-events: none; white-space: nowrap; max-width: 85%; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .re-pager-pill {
+      margin-top: 10px; display: inline-flex; align-items: center; gap: 14px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 5px 12px; font-size: 0.8rem; font-weight: 800; color: #e5e7eb;
+    }
+    .re-pager-pill button {
+      border: none; background: transparent; color: #9ca3af; font-size: 0.9rem;
+      font-weight: 900; cursor: pointer; padding: 2px 6px;
+    }
+    .re-pager-pill button:not(:disabled):active { color: #10b981; }
+    .re-pager-pill button:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* Sub-tool interactive drawer (Filter strip, Brush/Mosaic controls, Text box, etc.) */
+    .re-subpanel {
+      background: #1c2026; border-top: 1px solid var(--border);
+      padding: 10px 12px; display: none; flex-direction: column; gap: 8px;
+    }
+    .re-subpanel.open { display: flex; }
+    .re-subpanel-row {
+      display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none;
+    }
+    .re-subpanel-row::-webkit-scrollbar { display: none; }
+    .re-color-dot {
+      width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .re-color-dot.active { border-color: #fff; transform: scale(1.12); }
+    .re-mini-chip {
+      border: 1px solid var(--border); background: var(--surface-2); color: #e5e7eb;
+      border-radius: 8px; padding: 5px 10px; font-size: 0.74rem; font-weight: 700;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .re-mini-chip.active { border-color: #14b8a6; color: #5eead4; background: rgba(20,184,166,0.14); }
+
+    /* Bottom Category Tabs (Images | Markup | Page) + Horizontal Tool Strip */
+    .re-bottom-dock {
+      background: #191c21; border-top: 1px solid var(--border);
+      padding: 8px 0 calc(10px + env(safe-area-inset-bottom));
+    }
+    .re-cat-tabs {
+      display: flex; align-items: center; gap: 22px; padding: 0 16px 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .re-cat-tab {
+      border: none; background: transparent; color: #9ca3af;
+      font-size: 0.9rem; font-weight: 700; padding: 4px 2px 6px;
+      position: relative; cursor: pointer;
+    }
+    .re-cat-tab.active { color: #14b8a6; }
+    .re-cat-tab.active::after {
+      content: ''; position: absolute; left: 15%; right: 15%; bottom: 0;
+      height: 3px; border-radius: 99px; background: #14b8a6;
+    }
+
+    .re-tools-strip {
+      display: flex; align-items: flex-start; gap: 6px;
+      overflow-x: auto; padding: 10px 10px 2px; scrollbar-width: none;
+    }
+    .re-tools-strip::-webkit-scrollbar { display: none; }
+    .re-tool-item {
+      min-width: 66px; flex-shrink: 0; border: none; background: transparent;
+      color: #e5e7eb; display: flex; flex-direction: column; align-items: center; gap: 5px;
+      font-size: 0.7rem; font-weight: 700; cursor: pointer; padding: 4px 2px; position: relative;
+    }
+    .re-tool-item.active { color: #14b8a6; }
+    .re-tool-ico {
+      width: 34px; height: 34px; border-radius: 10px;
+      display: grid; place-items: center; font-size: 1.15rem;
+    }
+    .re-tool-item.active .re-tool-ico { background: rgba(20, 184, 166, 0.16); }
+
+  
+    /* ---------- Fullscreen CamScanner-Style Crop Overlay (Left | Right | Auto Crop | All) ---------- */
+    .crop-editor-overlay {
+      position: fixed; inset: 0; max-width: var(--phone-max); margin: 0 auto;
+      background: #141619; z-index: 108;
+      display: none; flex-direction: column;
+    }
+    .crop-editor-overlay.open { display: flex; }
+
+    .ce-topbar {
+      display: flex; align-items: center; justify-content: flex-end;
+      padding: 12px 16px; background: #191c21;
+    }
+    .ce-batch-rotate-btn {
+      border: none; background: transparent; color: #14b8a6;
+      font-size: 0.92rem; font-weight: 800; cursor: pointer; padding: 4px 6px;
+    }
+    .ce-batch-rotate-btn:active { opacity: 0.75; }
+
+    .ce-stage {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 12px 16px; overflow: hidden; background: #121417; touch-action: none;
+    }
+    #ceCropCanvas {
+      max-width: 100%; max-height: calc(100% - 46px);
+      border-radius: 6px; box-shadow: 0 10px 32px rgba(0,0,0,0.65);
+      touch-action: none;
+    }
+    .ce-pager-pill {
+      margin-top: 12px; display: inline-flex; align-items: center; gap: 16px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 5px 14px; font-size: 0.82rem; font-weight: 800; color: #e5e7eb;
+    }
+    .ce-pager-pill button {
+      border: none; background: transparent; color: #9ca3af;
+      font-size: 0.9rem; font-weight: 900; cursor: pointer; padding: 2px 6px;
+    }
+    .ce-pager-pill button:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .ce-bottom-dock {
+      background: #1c2026; border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .ce-tools-row {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 12px 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .ce-tool-btn {
+      border: none; background: transparent; color: #e5e7eb;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      font-size: 0.74rem; font-weight: 700; cursor: pointer; padding: 4px 2px;
+    }
+    .ce-tool-btn:active, .ce-tool-btn.active { color: #14b8a6; }
+    .ce-tool-ico { font-size: 1.2rem; line-height: 1.1; }
+
+    .ce-confirm-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 18px;
+    }
+    .ce-bar-icon {
+      width: 38px; height: 38px; border-radius: 10px; border: none;
+      background: transparent; color: #f3f4f6; font-size: 1.3rem; font-weight: 700;
+      display: grid; place-items: center; cursor: pointer;
+    }
+    .ce-bar-icon:active { background: var(--surface-2); }
+    .ce-bar-title {
+      font-size: 0.98rem; font-weight: 800; color: #fff; letter-spacing: 0.01em;
+    }
+
   </style>
   <meta name="app-build" content="v10" />
   <script>try{if(localStorage.getItem('smartscan_pin'))document.documentElement.classList.add('locked');}catch(e){}</script>
 </head>
 <body>
-
-  <!-- ==================== CLOUD ACCOUNT SIGN-IN / PHONE-LOSS RECOVERY ==================== -->
-  <div class="cloud-auth-overlay" id="cloudAuthOverlay">
-    <div class="cloud-auth-card">
-      <div class="cloud-auth-icon">☁️</div>
-      <h2 style="font-size:1.25rem;font-weight:900;margin-bottom:6px;color:#fff;">SmartScan Cloud Vault</h2>
-      <p style="font-size:0.82rem;color:var(--muted);line-height:1.45;margin-bottom:16px;">
-        Every scanned, edge-cropped &amp; enhanced document is backed up to your cloud account. Sign in with your email so you can recover all your files even if your phone is lost.
-      </p>
-      <div class="cv-auth-tabs">
-        <button type="button" class="cv-atab active" id="cvTabEmailLogin">Email Sign In</button>
-        <button type="button" class="cv-atab" id="cvTabOtpCode">OTP &amp; Recovery Code</button>
-      </div>
-      <form id="cloudAuthForm">
-        <div class="field">
-          <label for="cloudEmailInput">Recovery Email Address</label>
-          <input type="email" id="cloudEmailInput" required placeholder="you@gmail.com" autocomplete="email" />
-        </div>
-        <button type="submit" class="btn-emerald">Connect Cloud &amp; Open CloudVault</button>
-      </form>
-      <div id="cvOtpRecoveryBox" style="display:none;">
-        <div class="field">
-          <label for="cvOtpEmailInp">Email for 6-Digit Code</label>
-          <input type="email" id="cvOtpEmailInp" placeholder="you@gmail.com" autocomplete="email" />
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-          <button type="button" class="btn-dark" id="cvSendOtpBtn">Send 6-Digit Code</button>
-          <input type="text" id="cvVerifyOtpInp" inputmode="numeric" maxlength="6" placeholder="Code" style="padding:10px;border-radius:11px;border:1px solid var(--border);background:var(--surface-2);color:#fff;text-align:center;font-weight:800;" />
-        </div>
-        <button type="button" class="btn-emerald" id="cvConfirmOtpBtn" style="margin-bottom:12px;">Verify &amp; Sign In</button>
-        <div class="field">
-          <label for="cvPasteCodeBox">Or Paste Email Recovery Code / JSON</label>
-          <textarea id="cvPasteCodeBox" rows="3" placeholder='{"v":1,"email":"...","docs":[...]}'></textarea>
-        </div>
-        <button type="button" class="btn-dark" id="cvRestoreCodeBtn">Restore Vault from Code</button>
-      </div>
-    </div>
-  </div>
-
 
   <!-- Hidden Native Camera & Gallery Inputs -->
   <input type="file" id="cameraCaptureInput" accept="image/*" capture="environment" style="display:none;" />
@@ -867,7 +970,7 @@
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       <input type="search" id="docSearchInput" placeholder="Search scanned documents..." />
     </div>
-    <button type="button" class="top-icon-btn" id="cloudBackupTopBtn" title="Sync Now with Cloud">
+    <button type="button" class="top-icon-btn" id="cloudBackupTopBtn" title="Export JSON Backup">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>
     </button>
     <button type="button" class="top-icon-btn pro" id="proCrownTopBtn" title="SmartScan Studio">
@@ -936,23 +1039,9 @@
         </button>
       </div>
 
-      <div class="cv-filter-bar" id="cvCategoryBar">
-        <button type="button" class="cv-fchip active" data-cvcat="all">All</button>
-        <button type="button" class="cv-fchip" data-cvcat="receipt">Receipts</button>
-        <button type="button" class="cv-fchip" data-cvcat="tax">Tax Declarations</button>
-        <button type="button" class="cv-fchip" data-cvcat="id">IDs &amp; Certs</button>
-        <button type="button" class="cv-fchip" data-cvcat="original">Lossless Originals</button>
-      </div>
       <div class="sec-head">
         <h3>Recents</h3>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <select id="cvSortSelect" class="cv-sort-select" aria-label="Sort documents">
-            <option value="newest">Newest</option>
-            <option value="oldest">Oldest</option>
-            <option value="name">Name (A–Z)</option>
-          </select>
-          <button type="button" class="sec-link" id="viewAllFilesBtn">View All &gt;</button>
-        </div>
+        <button type="button" class="sec-link" id="viewAllFilesBtn">View All &gt;</button>
       </div>
 
       <div id="recentsListContainer"></div>
@@ -1035,10 +1124,9 @@
     <!-- ==================== TAB 4: ME ==================== -->
     <section id="tab-me" class="tab-panel">
       <div class="pro-banner">
-        <div style="min-width:0;flex:1;">
-          <div class="cloud-pill" id="meCloudStatusPill">☁️ Cloud Synced</div>
-          <h4 style="margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="meCloudEmailLabel">Cloud Account</h4>
-          <p>Cropped scans auto-sync for phone-loss recovery</p>
+        <div>
+          <h4>SmartScan Studio</h4>
+          <p>Auto Edge Detection, Perspective Crop &amp; OCR</p>
         </div>
         <button type="button" class="btn-gold" id="quickNewScanMeBtn">+ Scan Now</button>
       </div>
@@ -1047,49 +1135,17 @@
         <div class="me-stat-item" id="meDocsStatBtn">
           <span style="font-size:1.25rem;">☁️</span>
           <span class="me-stat-lbl" id="meDocsCount">0 Docs</span>
-          <span class="me-stat-sub" id="meCloudSyncedSub">Cloud Vault</span>
+          <span class="me-stat-sub">Local Vault</span>
         </div>
         <div class="me-stat-item" id="mePagesStatBtn">
           <span style="font-size:1.25rem;">📑</span>
           <span class="me-stat-lbl" id="mePagesCount">0 Pages</span>
-          <span class="me-stat-sub">Cropped Pages</span>
+          <span class="me-stat-sub">Total Scanned</span>
         </div>
         <div class="me-stat-item" id="meExportAllBtn">
-          <span style="font-size:1.25rem;">🔄</span>
-          <span class="me-stat-lbl">Sync Now</span>
-          <span class="me-stat-sub">Restore / Push</span>
-        </div>
-      </div>
-
-      <div class="set-head">Cloud Storage &amp; Email Backup</div>
-      <div class="menu-group">
-        <div class="menu-row" id="setCloudSyncRow">
-          <div class="menu-left"><span class="set-ico" style="background:#064e3b;">☁️</span><span>Sync &amp; Recover Cloud Files</span></div>
-          <span class="menu-right"><span id="cloudSyncRowStatus">Ready</span> &rsaquo;</span>
-        </div>
-        <div class="menu-row" id="setAutoEmailToggleRow">
-          <div class="menu-left"><span class="set-ico" style="background:#1e3a8a;">📧</span><span>Auto-Send Every Record to Email</span></div>
-          <span class="menu-right"><span id="autoEmailStateLabel" class="ok">On</span> &rsaquo;</span>
-        </div>
-        <div class="menu-row" id="setSendVaultEmailNowRow">
-          <div class="menu-left"><span class="set-ico" style="background:#1d4ed8;">📨</span><span>Email Full Vault Backup Now</span></div>
-          <span class="menu-right">Send &rsaquo;</span>
-        </div>
-        <div class="menu-row" id="setRestoreEmailCodeRow">
-          <div class="menu-left"><span class="set-ico" style="background:#0f766e;">📥</span><span>Restore Records from Email / JSON</span></div>
-          <span class="menu-right">Import &rsaquo;</span>
-        </div>
-        <div class="menu-row" id="setCloudCfgRow">
-          <div class="menu-left"><span class="set-ico">⚙️</span><span>Cloud &amp; Email Service Settings</span></div>
-          <span class="menu-right">Configure &rsaquo;</span>
-        </div>
-        <div class="menu-row" id="setExportJsonRow">
-          <div class="menu-left"><span class="set-ico">📦</span><span>Export JSON Backup File</span></div>
-          <span class="menu-right">&rsaquo;</span>
-        </div>
-        <div class="menu-row" id="setSwitchCloudUserRow">
-          <div class="menu-left"><span class="set-ico" style="background:#7f1d1d;">🚪</span><span style="color:#fda4af;">Sign Out / Switch Email</span></div>
-          <span class="menu-right">&rsaquo;</span>
+          <span style="font-size:1.25rem;">💾</span>
+          <span class="me-stat-lbl">Backup</span>
+          <span class="me-stat-sub">Export JSON</span>
         </div>
       </div>
 
@@ -1128,7 +1184,7 @@
       <div class="menu-group">
         <div class="menu-row" id="setUpdateRow">
           <div class="menu-left"><span class="set-ico" style="background:#064e3b;">⬇️</span><span>Check for Updates</span></div>
-          <span class="menu-right"><span id="updateLabel">v5</span> &rsaquo;</span>
+          <span class="menu-right"><span id="updateLabel">v6</span> &rsaquo;</span>
         </div>
         <div class="menu-row" id="setInstallRow" style="display:none;">
           <div class="menu-left"><span class="set-ico">📲</span><span>Install App</span></div>
@@ -1538,6 +1594,87 @@
     </div>
   </div>
 
+
+  <!-- Hidden Retake Single Page Input -->
+  <input type="file" id="reRetakePageInput" accept="image/*" style="display:none;" />
+
+  <!-- ==================== FULLSCREEN RECORD EDIT SUITE (Images | Markup | Page) ==================== -->
+  <div class="rec-editor-overlay" id="recEditorOverlay">
+    <div class="re-topbar">
+      <button type="button" class="re-close-btn" id="reCloseBtn" title="Close Editor">✕</button>
+      <div class="re-top-actions">
+        <button type="button" class="re-share-btn" id="reShareBtn">Share</button>
+        <button type="button" class="re-done-btn" id="reDoneBtn">Done</button>
+      </div>
+    </div>
+
+    <div class="re-stage">
+      <div class="re-canvas-box">
+        <button type="button" class="re-trash-fab" id="reDeletePageBtn" title="Delete Current Page">🗑️</button>
+        <canvas id="reMainCanvas"></canvas>
+        <div class="re-page-title-tag" id="rePageTitleBadge" style="display:none;"></div>
+      </div>
+
+      <div class="re-pager-pill">
+        <button type="button" id="rePrevPageBtn">◀</button>
+        <span id="rePageCounter">1/1</span>
+        <button type="button" id="reNextPageBtn">▶</button>
+      </div>
+    </div>
+
+    <!-- Contextual Sub-Toolbar (Filters / Brush / Mosaic / Add Text / Watermark / Page Title) -->
+    <div class="re-subpanel" id="reSubpanel"></div>
+
+    <!-- Bottom Dock: Category Tabs (Images | Markup | Page) + Tool Strip -->
+    <div class="re-bottom-dock">
+      <div class="re-cat-tabs">
+        <button type="button" class="re-cat-tab active" data-re-cat="images">Images</button>
+        <button type="button" class="re-cat-tab" data-re-cat="markup">Markup</button>
+        <button type="button" class="re-cat-tab" data-re-cat="page">Page</button>
+      </div>
+      <div class="re-tools-strip" id="reToolsStrip"></div>
+    </div>
+  </div>
+
+
+  <!-- ==================== FULLSCREEN CROP OVERLAY (Left | Right | Auto Crop | All) ==================== -->
+  <div class="crop-editor-overlay" id="cropEditorOverlay">
+    <div class="ce-topbar">
+      <button type="button" class="ce-batch-rotate-btn" id="ceBatchRotateBtn">Batch Rotate</button>
+    </div>
+
+    <div class="ce-stage">
+      <canvas id="ceCropCanvas"></canvas>
+      <div class="ce-pager-pill">
+        <button type="button" id="cePrevPageBtn">◀</button>
+        <span id="cePageCounter">1/1</span>
+        <button type="button" id="ceNextPageBtn">▶</button>
+      </div>
+    </div>
+
+    <div class="ce-bottom-dock">
+      <div class="ce-tools-row">
+        <button type="button" class="ce-tool-btn" id="ceLeftBtn">
+          <span class="ce-tool-ico">↺</span><span>Left</span>
+        </button>
+        <button type="button" class="ce-tool-btn" id="ceRightBtn">
+          <span class="ce-tool-ico">↻</span><span>Right</span>
+        </button>
+        <button type="button" class="ce-tool-btn active" id="ceAutoCropBtn">
+          <span class="ce-tool-ico">⬚</span><span>Auto Crop</span>
+        </button>
+        <button type="button" class="ce-tool-btn" id="ceAllBtn">
+          <span class="ce-tool-ico">⛶</span><span>All</span>
+        </button>
+      </div>
+      <div class="ce-confirm-bar">
+        <button type="button" class="ce-bar-icon" id="ceCancelBtn" title="Cancel">✕</button>
+        <span class="ce-bar-title">Crop</span>
+        <button type="button" class="ce-bar-icon" id="ceApplyBtn" title="Apply Crop">✓</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== DOCUMENT VIEWER / EXPORT MODAL ==================== -->
   <div class="modal-backdrop" id="docModal">
     <div class="modal-sheet">
@@ -1575,513 +1712,16 @@
       }
     } catch (_) {}
 
-    // =========================================================================
-    // CLOUD MANAGEMENT SYSTEM (INDEXEDDB CACHE + SUPABASE STORAGE & RECOVERY)
-    // =========================================================================
-    const CLOUD_CFG_KEY = 'smartscan_cloud_cfg_v1';
-    const CLOUD_USER_KEY = 'smartscan_cloud_user_v1';
-    const DELETED_DOCS_KEY = 'smartscan_deleted_docs_v1';
-    const AUTO_EMAIL_KEY = 'smartscan_auto_email_v1';
-
-    const DEFAULT_CLOUD_CFG = {
-      url: 'https://ountphcktxobbfqnstcz.supabase.co',
-      anonKey: 'sb_publishable_k0JCz8wlSESE40uqhoy5TA_b_U0Ro6X',
-      bucket: 'cloud_vault_files',
-      table: 'cloud_vault_items',
-      emailServiceId: 'service_44bl0ou',
-      emailTemplateId: 'template_okbudhx',
-      emailPublicKey: 'N6MGaCfwC5sZuPc7x',
-      emailPrivateKey: 'FPOwSdssLbQBvJOozl7as'
-    };
-
-    function loadCloudCfg() {
-      try {
-        const s = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || '{}');
-        return {
-          url: (s.url || DEFAULT_CLOUD_CFG.url).trim().replace(/\/+$/, ''),
-          anonKey: (s.anonKey || DEFAULT_CLOUD_CFG.anonKey).trim(),
-          bucket: (s.bucket || DEFAULT_CLOUD_CFG.bucket).trim(),
-          table: (s.table || DEFAULT_CLOUD_CFG.table).trim(),
-          emailServiceId: (s.emailServiceId || DEFAULT_CLOUD_CFG.emailServiceId).trim(),
-          emailTemplateId: (s.emailTemplateId || DEFAULT_CLOUD_CFG.emailTemplateId).trim(),
-          emailPublicKey: (s.emailPublicKey || DEFAULT_CLOUD_CFG.emailPublicKey).trim(),
-          emailPrivateKey: (s.emailPrivateKey || DEFAULT_CLOUD_CFG.emailPrivateKey).trim()
-        };
-      } catch (_) {
-        return Object.assign({}, DEFAULT_CLOUD_CFG);
-      }
-    }
-
-    function isAutoEmailEnabled() {
-      const val = localStorage.getItem(AUTO_EMAIL_KEY);
-      return val === null ? true : val === '1';
-    }
-
-    function setAutoEmailEnabled(enabled) {
-      localStorage.setItem(AUTO_EMAIL_KEY, enabled ? '1' : '0');
-      const lbl = document.getElementById('autoEmailStateLabel');
-      if (lbl) {
-        lbl.textContent = enabled ? 'On' : 'Off';
-        lbl.className = enabled ? 'ok' : '';
-      }
-    }
-
-    async function dispatchRecordBackupEmail(subjectText, bodyText, codeHint = '') {
-      if (!cloudUserEmail || !cloudCfg.emailServiceId || !cloudCfg.emailTemplateId || !cloudCfg.emailPublicKey) {
-        return false;
-      }
-      const payload = {
-        service_id: cloudCfg.emailServiceId,
-        template_id: cloudCfg.emailTemplateId,
-        user_id: cloudCfg.emailPublicKey,
-        template_params: {
-          to_email: cloudUserEmail,
-          email: cloudUserEmail,
-          to_name: cloudUserEmail.split('@')[0],
-          subject: subjectText,
-          message: bodyText,
-          otp_code: codeHint || 'BACKUP',
-          code: codeHint || 'BACKUP',
-          from_name: 'SmartScan Cloud Vault',
-          app_name: 'SmartScan Pro Cloud'
-        }
-      };
-      if (cloudCfg.emailPrivateKey) {
-        payload.accessToken = cloudCfg.emailPrivateKey;
-      }
-      const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      if (!res.ok) {
-        const errTxt = await res.text();
-        throw new Error(errTxt || `Email send failed (${res.status})`);
-      }
-      return true;
-    }
-
-    function buildSingleDocRecoveryPacket(doc) {
-      const urls = (doc.cloudPageUrls && doc.cloudPageUrls.length)
-        ? doc.cloudPageUrls
-        : (doc.pages || []).filter(p => typeof p === 'string' && /^https?:\/\//i.test(p));
-      const packet = {
-        v: 1,
-        email: cloudUserEmail,
-        docs: [{
-          id: doc.id,
-          title: doc.title,
-          createdAt: doc.createdAt || Date.now(),
-          filter: doc.filter || 'magic',
-          pageUrls: urls,
-          ocrText: (doc.ocrText || '').slice(0, 1500)
-        }]
-      };
-      return JSON.stringify(packet);
-    }
-
-    async function sendSingleDocEmailBackup(doc, showFeedback = false) {
-      if (!doc || !cloudUserEmail) return false;
-      try {
-        if (!doc.cloudSynced) {
-          await uploadCroppedDocToCloud(doc);
-          saveWorkspaceToIdb(cloudUserEmail, {
-            docs: state.docs, folders: state.folders, defaultFilter: state.defaultFilter, pageSize: state.pageSize
-          });
-        }
-        const urls = (doc.cloudPageUrls && doc.cloudPageUrls.length)
-          ? doc.cloudPageUrls
-          : (doc.pages || []).filter(p => typeof p === 'string' && /^https?:\/\//i.test(p));
-
-        const dateStr = new Date(doc.createdAt || Date.now()).toLocaleString();
-        const linksBlock = urls.length
-          ? urls.map((u, i) => `Page ${i + 1}: ${u}`).join('
-')
-          : '(Pending cloud image upload — open SmartScan online to sync image)';
-        const packetStr = buildSingleDocRecoveryPacket(doc);
-
-        const body = [
-          `SmartScan Cloud Record Backup`,
-          `Document: ${doc.title}`,
-          `Date: ${dateStr}`,
-          `Pages: ${(doc.pages || []).length}`,
-          ``,
-          `Permanent Cloud Image Links (open on any phone/computer anytime):`,
-          linksBlock,
-          doc.ocrText ? `
-Extracted Text:
-${doc.ocrText.slice(0, 1200)}` : '',
-          `
---- RECOVERY CODE (Paste into SmartScan -> Settings -> Restore Records from Email) ---`,
-          packetStr
-        ].filter(Boolean).join('
-');
-
-        await dispatchRecordBackupEmail(`SmartScan Record: ${doc.title}`, body, doc.title);
-        doc.emailSent = true;
-        saveWorkspaceToIdb(cloudUserEmail, {
-          docs: state.docs, folders: state.folders, defaultFilter: state.defaultFilter, pageSize: state.pageSize
-        });
-        if (showFeedback) showToast(`Sent "${doc.title}" to ${cloudUserEmail}`);
-        return true;
-      } catch (err) {
-        if (showFeedback) showToast('Email backup error: ' + (err && err.message ? err.message : 'Check connection'));
-        return false;
-      }
-    }
-
-    async function sendFullVaultEmailBackup() {
-      if (!cloudUserEmail) return;
-      if (!state.docs.length) {
-        showToast('No scanned records to send yet');
-        return;
-      }
-      showToast('Syncing & sending full vault backup to your email...');
-      try {
-        await runCloudSync(false);
-        const docsSummary = state.docs.map((d, idx) => {
-          const urls = (d.cloudPageUrls && d.cloudPageUrls.length)
-            ? d.cloudPageUrls
-            : (d.pages || []).filter(p => typeof p === 'string' && /^https?:\/\//i.test(p));
-          const dt = new Date(d.createdAt || Date.now()).toLocaleDateString();
-          return `${idx + 1}. ${d.title} (${dt}, ${urls.length} page(s))
-   ${urls.join('
-   ')}`;
-        }).join('
-
-');
-
-        const recoveryPayload = JSON.stringify({
-          v: 1,
-          email: cloudUserEmail,
-          exportedAt: new Date().toISOString(),
-          docs: state.docs.map(d => ({
-            id: d.id,
-            title: d.title,
-            createdAt: d.createdAt || Date.now(),
-            filter: d.filter || 'magic',
-            pageUrls: (d.cloudPageUrls && d.cloudPageUrls.length)
-              ? d.cloudPageUrls
-              : (d.pages || []).filter(p => typeof p === 'string' && /^https?:\/\//i.test(p)),
-            ocrText: (d.ocrText || '').slice(0, 800)
-          }))
-        });
-
-        const body = [
-          `SmartScan Full Cloud Vault Backup (${state.docs.length} records)`,
-          `Account: ${cloudUserEmail}`,
-          `Backed up on: ${new Date().toLocaleString()}`,
-          ``,
-          `=== ALL SCANNED RECORDS & PERMANENT CLOUD LINKS ===`,
-          docsSummary,
-          ``,
-          `=== FULL RECOVERY CODE (Paste on any new device to restore all records) ===`,
-          recoveryPayload
-        ].join('
-');
-
-        await dispatchRecordBackupEmail(
-          `SmartScan Full Backup (${state.docs.length} Records)`,
-          body,
-          `${state.docs.length} DOCS`
-        );
-        showToast(`Full backup (${state.docs.length} records) sent to ${cloudUserEmail}`);
-      } catch (err) {
-        showToast('Could not send email backup: ' + (err && err.message ? err.message : 'Check connection'));
-      }
-    }
-
-    let cloudCfg = loadCloudCfg();
-    let cloudUserEmail = (localStorage.getItem(CLOUD_USER_KEY) || '').trim().toLowerCase();
-    let cloudSyncInFlight = false;
-    let cloudSyncQueued = false;
-
-    function getDeletedDocIds() {
-      try { return new Set(JSON.parse(localStorage.getItem(DELETED_DOCS_KEY) || '[]')); }
-      catch (_) { return new Set(); }
-    }
-
-    function markDocDeletedInCloud(docId) {
-      if (!docId) return;
-      const set = getDeletedDocIds();
-      set.add(String(docId));
-      try { localStorage.setItem(DELETED_DOCS_KEY, JSON.stringify(Array.from(set).slice(-2000))); } catch (_) {}
-      if (cloudUserEmail && cloudCfg.url && cloudCfg.anonKey) {
-        fetch(`${cloudCfg.url}/rest/v1/${encodeURIComponent(cloudCfg.table)}?id=eq.${encodeURIComponent(docId)}&user_email=eq.${encodeURIComponent(cloudUserEmail)}`, {
-          method: 'DELETE',
-          headers: { 'apikey': cloudCfg.anonKey, 'Authorization': `Bearer ${cloudCfg.anonKey}` }
-        }).catch(() => {});
-      }
-    }
-
-    // IndexedDB persistence so cropped multi-page scans never hit the 5MB localStorage limit
-    function openSmartScanDb() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open('SmartScanCloudVaultDB', 1);
-        req.onupgradeneeded = () => {
-          const db = req.result;
-          if (!db.objectStoreNames.contains('workspace')) db.createObjectStore('workspace');
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    async function saveWorkspaceToIdb(email, payload) {
-      try {
-        const db = await openSmartScanDb();
-        await new Promise((res, rej) => {
-          const tx = db.transaction('workspace', 'readwrite');
-          tx.objectStore('workspace').put(payload, email || 'default');
-          tx.oncomplete = () => res();
-          tx.onerror = () => rej(tx.error);
-        });
-      } catch (_) {}
-    }
-
-    async function loadWorkspaceFromIdb(email) {
-      try {
-        const db = await openSmartScanDb();
-        return await new Promise((res) => {
-          const tx = db.transaction('workspace', 'readonly');
-          const req = tx.objectStore('workspace').get(email || 'default');
-          req.onsuccess = () => res(req.result || null);
-          req.onerror = () => res(null);
-        });
-      } catch (_) {
-        return null;
-      }
-    }
-
-    function updateCloudStatusIndicators(statusText, isOffline = false) {
-      const pill = document.getElementById('meCloudStatusPill');
-      const rowSt = document.getElementById('cloudSyncRowStatus');
-      const subSt = document.getElementById('meCloudSyncedSub');
-      const topBtn = document.getElementById('cloudBackupTopBtn');
-      if (pill) {
-        pill.textContent = isOffline ? `⏳ ${statusText}` : `☁️ ${statusText}`;
-        pill.classList.toggle('offline', isOffline);
-      }
-      if (rowSt) rowSt.textContent = statusText;
-      if (subSt) subSt.textContent = statusText;
-      if (topBtn) topBtn.style.color = isOffline ? '#fbbf24' : '#34d399';
-    }
-
     function saveState() {
-      const snapshot = {
-        docs: state.docs,
-        folders: state.folders,
-        defaultFilter: state.defaultFilter,
-        pageSize: state.pageSize
-      };
-      // Save full cropped pages in IndexedDB (high capacity)
-      saveWorkspaceToIdb(cloudUserEmail, snapshot);
-      // Also mirror lightweight metadata/small payload in localStorage as fallback
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
-      } catch (_) {}
-      // Trigger automatic cloud upload & sync
-      queueCloudSync(false);
-    }
-
-    function userFolderSlug(email) {
-      return String(email || 'user').toLowerCase().replace(/[^a-z0-9]+/g, '_');
-    }
-
-    function dataUrlToBlob(dataUrl) {
-      const parts = String(dataUrl || '').split(',');
-      const mimeMatch = parts[0].match(/:(.*?);/);
-      const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
-      const bin = atob(parts[1] || '');
-      const arr = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-      return new Blob([arr], { type: mime });
-    }
-
-    async function uploadCroppedDocToCloud(doc) {
-      if (!cloudUserEmail || !cloudCfg.url || !cloudCfg.anonKey) return false;
-      const slug = userFolderSlug(cloudUserEmail);
-      const uploadedPageUrls = [];
-
-      for (let i = 0; i < (doc.pages || []).length; i++) {
-        const pageSrc = doc.pages[i];
-        if (typeof pageSrc === 'string' && /^https?:\/\//i.test(pageSrc)) {
-          uploadedPageUrls.push(pageSrc);
-          continue;
-        }
-        const blob = dataUrlToBlob(pageSrc);
-        const safeTitle = String(doc.title || 'SmartScan').replace(/[^a-z0-9_-]+/gi, '_');
-        const storagePath = `${slug}/${doc.id}_p${i + 1}_${safeTitle}.jpg`;
-        const uploadUrl = `${cloudCfg.url}/storage/v1/object/${encodeURIComponent(cloudCfg.bucket)}/${storagePath.split('/').map(encodeURIComponent).join('/')}`;
-
-        const upRes = await fetch(uploadUrl, {
-          method: 'POST',
-          headers: {
-            'apikey': cloudCfg.anonKey,
-            'Authorization': `Bearer ${cloudCfg.anonKey}`,
-            'Content-Type': 'image/jpeg',
-            'x-upsert': 'true'
-          },
-          body: blob
-        });
-        if (!upRes.ok) {
-          const errTxt = await upRes.text();
-          throw new Error(`Storage upload error (${upRes.status}): ${errTxt}`);
-        }
-        const pubUrl = `${cloudCfg.url}/storage/v1/object/public/${encodeURIComponent(cloudCfg.bucket)}/${storagePath.split('/').map(encodeURIComponent).join('/')}`;
-        uploadedPageUrls.push(pubUrl);
-      }
-
-      const totalBytes = (doc.pages || []).reduce((n, p) => n + Math.round(String(p).length * 0.75), 0);
-      const metaPayload = [{
-        id: doc.id,
-        user_email: cloudUserEmail,
-        auto_name: doc.title,
-        original_filename: doc.title,
-        doc_category: doc.filter || 'SmartScan',
-        detected_date: new Date(doc.createdAt || Date.now()).toISOString().slice(0, 10),
-        ocr_text: JSON.stringify({
-          ocrText: (doc.ocrText || '').slice(0, 3000),
-          pageUrls: uploadedPageUrls,
-          filter: doc.filter || 'magic',
-          createdAt: doc.createdAt || Date.now()
-        }),
-        mime_type: 'image/jpeg',
-        file_size: totalBytes,
-        storage_path: `${slug}/${doc.id}`,
-        public_url: uploadedPageUrls[0] || '',
-        folder_name: doc.folderId || 'All',
-        created_at: new Date(doc.createdAt || Date.now()).toISOString()
-      }];
-
-      const metaUrl = `${cloudCfg.url}/rest/v1/${encodeURIComponent(cloudCfg.table)}?on_conflict=id`;
-      const metaRes = await fetch(metaUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': cloudCfg.anonKey,
-          'Authorization': `Bearer ${cloudCfg.anonKey}`,
-          'Prefer': 'return=representation,resolution=merge-duplicates'
-        },
-        body: JSON.stringify(metaPayload)
-      });
-
-      if (!metaRes.ok) {
-        const mErr = await metaRes.text();
-        throw new Error(`Cloud index error (${metaRes.status}): ${mErr}`);
-      }
-
-      doc.cloudPageUrls = uploadedPageUrls;
-      doc.cloudSynced = true;
-      return true;
-    }
-
-    function queueCloudSync(notifyUser = false) {
-      if (!cloudUserEmail) return;
-      if (cloudSyncInFlight) {
-        cloudSyncQueued = true;
-        return;
-      }
-      runCloudSync(notifyUser);
-    }
-
-    async function runCloudSync(notifyUser = false) {
-      if (!cloudUserEmail || !cloudCfg.url || !cloudCfg.anonKey) return;
-      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-        updateCloudStatusIndicators('Offline (Queued)', true);
-        return;
-      }
-      cloudSyncInFlight = true;
-      updateCloudStatusIndicators('Syncing...', false);
-      try {
-        // 1. Push any local cropped documents that are not yet synced
-        let pushedAny = false;
-        for (const doc of state.docs) {
-          if (!doc.cloudSynced) {
-            await uploadCroppedDocToCloud(doc);
-            pushedAny = true;
-            if (isAutoEmailEnabled() && !doc.emailSent) {
-              sendSingleDocEmailBackup(doc, false);
-            }
-          }
-        }
-        if (pushedAny) {
-          saveWorkspaceToIdb(cloudUserEmail, {
-            docs: state.docs, folders: state.folders, defaultFilter: state.defaultFilter, pageSize: state.pageSize
-          });
-        }
-
-        // 2. Pull all cloud documents for this user email (recovers cropped docs on any new phone)
-        const queryUrl = `${cloudCfg.url}/rest/v1/${encodeURIComponent(cloudCfg.table)}?user_email=eq.${encodeURIComponent(cloudUserEmail)}&order=created_at.desc`;
-        const res = await fetch(queryUrl, {
-          headers: { 'apikey': cloudCfg.anonKey, 'Authorization': `Bearer ${cloudCfg.anonKey}` }
-        });
-        if (!res.ok) throw new Error(`Cloud sync failed (${res.status})`);
-
-        const rows = await res.json();
-        const deletedSet = getDeletedDocIds();
-        const byId = new Map();
-
-        (Array.isArray(rows) ? rows : []).forEach(r => {
-          if (!r || !r.id || deletedSet.has(String(r.id))) return;
-          let parsedMeta = {};
-          try { parsedMeta = JSON.parse(r.ocr_text || '{}'); } catch (_) {}
-          const pageUrls = Array.isArray(parsedMeta.pageUrls) && parsedMeta.pageUrls.length
-            ? parsedMeta.pageUrls
-            : (r.public_url ? [r.public_url] : []);
-          if (!pageUrls.length) return;
-
-          byId.set(r.id, {
-            id: r.id,
-            title: r.auto_name || 'SmartScan',
-            createdAt: parsedMeta.createdAt || Date.parse(r.created_at) || Date.now(),
-            filter: parsedMeta.filter || r.doc_category || 'magic',
-            pages: pageUrls,
-            rawPages: pageUrls.slice(),
-            cloudPageUrls: pageUrls,
-            ocrText: typeof parsedMeta.ocrText === 'string' ? parsedMeta.ocrText : '',
-            cloudSynced: true
-          });
-        });
-
-        // Merge local docs (keeping fast local data URLs if present while marking cloudSynced)
-        state.docs.forEach(localDoc => {
-          if (!localDoc || deletedSet.has(String(localDoc.id))) return;
-          if (byId.has(localDoc.id)) {
-            const remoteDoc = byId.get(localDoc.id);
-            if (localDoc.pages && localDoc.pages.length) {
-              remoteDoc.pages = localDoc.pages;
-              remoteDoc.rawPages = localDoc.rawPages || localDoc.pages;
-            }
-            remoteDoc.cloudSynced = true;
-            byId.set(localDoc.id, remoteDoc);
-          } else {
-            byId.set(localDoc.id, localDoc);
-          }
-        });
-
-        state.docs = Array.from(byId.values()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
-        await saveWorkspaceToIdb(cloudUserEmail, {
-          docs: state.docs, folders: state.folders, defaultFilter: state.defaultFilter, pageSize: state.pageSize
-        });
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            docs: state.docs, folders: state.folders, defaultFilter: state.defaultFilter, pageSize: state.pageSize
-          }));
-        } catch (_) {}
-
-        renderAll();
-        updateCloudStatusIndicators('Cloud Synced', false);
-        if (notifyUser) showToast(`Cloud synced (${state.docs.length} docs)`);
-      } catch (err) {
-        updateCloudStatusIndicators('Sync Pending', true);
-        if (notifyUser) showToast(err && err.message ? err.message : 'Cloud sync pending');
-      } finally {
-        cloudSyncInFlight = false;
-        if (cloudSyncQueued) {
-          cloudSyncQueued = false;
-          runCloudSync(false);
-        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          docs: state.docs,
+          folders: state.folders,
+          defaultFilter: state.defaultFilter,
+          pageSize: state.pageSize
+        }));
+      } catch (_) {
+        showToast('Local storage full — export older documents to PDF');
       }
     }
 
@@ -2684,24 +2324,6 @@ ${doc.ocrText.slice(0, 1200)}` : '',
 
       drawStudioCanvas();
       showToast('Auto-detected document edges — drag corners or tap ✓');
-
-      // Background smart OCR auto-naming (Receipt, Tax Declaration, Invoice, ID)
-      (async () => {
-        try {
-          if (!window.Tesseract) return;
-          const ocrPreview = warpAndFilterDocument(img, studioSession.corners, 'magic', 950);
-          const res = await window.Tesseract.recognize(ocrPreview, 'eng');
-          const txt = (res && res.data && res.data.text ? res.data.text : '').trim();
-          if (txt && studioSession.currentImg === img) {
-            studioSession.detectedOcrText = txt;
-            const smartTitle = inferSmartDocumentTitle(txt, titlePrefix || 'CloudVault');
-            const titleEl = document.getElementById('studioTitleInput');
-            if (titleEl && /^(?:SmartScan|CloudVault|BookScan|Slides|Whiteboard|ID_Photo|Restored|SmartErase|Formula|StudyNotes)/i.test(titleEl.value.trim())) {
-              titleEl.value = smartTitle;
-            }
-          }
-        } catch (_) {}
-      })();
     }
 
     function refreshFilterThumbs() {
@@ -2928,7 +2550,7 @@ ${doc.ocrText.slice(0, 1200)}` : '',
         filter: studioSession.activeFilter,
         pages: studioSession.processedPages,
         rawPages: studioSession.rawPages,
-        ocrText: studioSession.detectedOcrText || ''
+        ocrText: ''
       };
 
       state.docs.unshift(newDoc);
@@ -2981,21 +2603,7 @@ ${doc.ocrText.slice(0, 1200)}` : '',
     // =========================================================================
     function renderAll() {
       const q = (document.getElementById('docSearchInput').value || '').toLowerCase().trim();
-      let filtered = state.docs.filter(d => {
-        if (window._cvCat && window._cvCat !== 'all') {
-          const t = `${d.title || ''} ${d.filter || ''} ${d.ocrText || ''}`.toLowerCase();
-          if (window._cvCat === 'receipt' && !/receipt|telebirr|cbe|etb|birr|paid|invoice/.test(t)) return false;
-          if (window._cvCat === 'tax' && !/tax|declaration|tin|vat|mor|erca/.test(t)) return false;
-          if (window._cvCat === 'id' && !/id|card|license|passport|certificate/.test(t)) return false;
-          if (window._cvCat === 'original' && !d.losslessOriginal) return false;
-        }
-        return !q || (d.title || '').toLowerCase().includes(q) || (d.ocrText || '').toLowerCase().includes(q);
-      });
-      const sortSel = document.getElementById('cvSortSelect');
-      const sMode = sortSel ? sortSel.value : 'newest';
-      if (sMode === 'oldest') filtered = filtered.slice().sort((a, b) => Number(a.createdAt || 0) - Number(b.createdAt || 0));
-      else if (sMode === 'name') filtered = filtered.slice().sort((a, b) => String(a.title || '').localeCompare(String(b.title || '')));
-      else filtered = filtered.slice().sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+      const filtered = state.docs.filter(d => !q || (d.title || '').toLowerCase().includes(q) || (d.ocrText || '').toLowerCase().includes(q));
 
       const totalPages = state.docs.reduce((s, d) => s + (d.pages ? d.pages.length : 1), 0);
       document.getElementById('filesTotalCount').textContent = state.docs.length;
@@ -3185,7 +2793,6 @@ ${doc.ocrText.slice(0, 1200)}` : '',
         if (!doc.rawPages) doc.rawPages = doc.pages.slice();
         else doc.rawPages.push(raw);
       }
-      doc.cloudSynced = false;
       saveState();
       renderAll();
       activeRecordPageIdx = doc.pages.length - 1;
@@ -3193,37 +2800,888 @@ ${doc.ocrText.slice(0, 1200)}` : '',
       showToast(`Added ${files.length} page(s)`);
     });
 
+    // =========================================================================
+    // FULLSCREEN RECORD EDIT SUITE (Images | Markup | Page — Matches Screenshots)
+    // =========================================================================
+    const recEditorOverlay = document.getElementById('recEditorOverlay');
+    const reMainCanvas = document.getElementById('reMainCanvas');
+    const reCtx = reMainCanvas.getContext('2d');
+    const reSubpanel = document.getElementById('reSubpanel');
+    const reToolsStrip = document.getElementById('reToolsStrip');
+
+    let reState = {
+      docId: null,
+      pages: [],
+      rawPages: [],
+      pageTitles: [],
+      pageIdx: 0,
+      category: 'images',
+      activeTool: null,
+      baseImg: null,
+      strokes: [],      // { type: 'brush'|'mosaic'|'erase', color, size, points: [{x,y}] }
+      texts: [],        // { text, x, y, color, size }
+      dragTextIdx: -1,
+      drawing: false,
+      brushColor: '#ef4444',
+      brushSize: 8,
+      mosaicSize: 22
+    };
+
+    const RE_TOOLS_BY_CAT = {
+      images: [
+        { id: 'cspdf', icon: '📄', label: 'CS PDF' },
+        { id: 'crop', icon: '⬚', label: 'Crop' },
+        { id: 'filter', icon: '🎨', label: 'Filter' },
+        { id: 'edittext', icon: '🔤', label: 'Edit Text' },
+        { id: 'smarterase', icon: '🧹', label: 'Smart Erase' },
+        { id: 'retake', icon: '📷', label: 'Retake' },
+        { id: 'sign', icon: '✍️', label: 'Sign' },
+        { id: 'rotate', icon: '↻', label: 'Rotate' }
+      ],
+      markup: [
+        { id: 'sign', icon: '✍️', label: 'Sign' },
+        { id: 'addtext', icon: '🅰️', label: 'Add Text' },
+        { id: 'brush', icon: '🖌️', label: 'Brush' },
+        { id: 'mosaic', icon: '🏁', label: 'Mosaic' },
+        { id: 'watermark', icon: '💧', label: 'Add Watermark' },
+        { id: 'reorder', icon: '↕️', label: 'Reorder Pages' },
+        { id: 'collage', icon: '⊞', label: 'Collage' }
+      ],
+      page: [
+        { id: 'reorder', icon: '↕️', label: 'Reorder Pages' },
+        { id: 'collage', icon: '⊞', label: 'Collage' },
+        { id: 'pagetitle', icon: '🏷️', label: 'Page Title' },
+        { id: 'addpage', icon: '➕', label: 'Add Page' },
+        { id: 'pagenum', icon: '🔢', label: 'Page Number' }
+      ]
+    };
+
     async function editActiveRecordPage() {
       const doc = state.docs.find(d => d.id === activeRecordId);
       if (!doc || !doc.pages || !doc.pages.length) return;
-      const pageIdx = activeRecordPageIdx;
-      const sourceUrl = (doc.rawPages && doc.rawPages[pageIdx]) || doc.pages[pageIdx];
-      const img = await loadImageFromUrl(sourceUrl);
+      reState.docId = doc.id;
+      reState.pages = doc.pages.slice();
+      reState.rawPages = (doc.rawPages && doc.rawPages.length === doc.pages.length) ? doc.rawPages.slice() : doc.pages.slice();
+      reState.pageTitles = (doc.pageTitles && doc.pageTitles.length === doc.pages.length)
+        ? doc.pageTitles.slice()
+        : doc.pages.map(() => '');
+      reState.pageIdx = Math.min(activeRecordPageIdx, doc.pages.length - 1);
+      reState.category = 'images';
+      reState.activeTool = null;
+      reSubpanel.classList.remove('open');
+      reSubpanel.innerHTML = '';
 
-      studioSession = {
-        filesQueue: [],
-        currentIndex: 0,
-        processedPages: [],
-        rawPages: [],
-        currentImg: img,
-        corners: detectDocumentCorners(img),
-        activeFilter: doc.filter || state.defaultFilter || 'magic',
-        showEdgeOverlay: true,
-        draggingCornerIdx: -1,
-        addTimestamp: false,
-        editExistingDoc: { docId: doc.id, pageIdx }
-      };
-
-      document.getElementById('studioTitleInput').value = `${doc.title} (Page ${pageIdx + 1})`;
-      document.getElementById('stCropModeLbl').textContent = 'Apply Crop';
-      document.getElementById('studioSaveBtn').textContent = 'Update Page';
-      refreshFilterThumbs();
-      document.querySelectorAll('#studioFilterStrip .filter-chip').forEach(ch => {
-        ch.classList.toggle('active', ch.dataset.filter === studioSession.activeFilter);
+      document.querySelectorAll('[data-re-cat]').forEach(t => {
+        t.classList.toggle('active', t.dataset.reCat === 'images');
       });
-      studioOverlay.classList.add('open');
-      drawStudioCanvas();
+      renderReToolStrip();
+      await loadRePage(reState.pageIdx);
+      recEditorOverlay.classList.add('open');
     }
+
+    async function loadRePage(idx) {
+      reState.pageIdx = Math.max(0, Math.min(idx, reState.pages.length - 1));
+      reState.strokes = [];
+      reState.texts = [];
+      reState.dragTextIdx = -1;
+
+      const img = await loadImageFromUrl(reState.pages[reState.pageIdx]);
+      reState.baseImg = img;
+      reMainCanvas.width = img.naturalWidth || img.width;
+      reMainCanvas.height = img.naturalHeight || img.height;
+      renderReCanvas();
+
+      document.getElementById('rePageCounter').textContent = `${reState.pageIdx + 1}/${reState.pages.length}`;
+      document.getElementById('rePrevPageBtn').disabled = reState.pageIdx === 0;
+      document.getElementById('reNextPageBtn').disabled = reState.pageIdx >= reState.pages.length - 1;
+
+      const pTitle = (reState.pageTitles[reState.pageIdx] || '').trim();
+      const badge = document.getElementById('rePageTitleBadge');
+      if (pTitle) {
+        badge.textContent = pTitle;
+        badge.style.display = 'block';
+      } else {
+        badge.style.display = 'none';
+      }
+    }
+
+    function renderReCanvas() {
+      const img = reState.baseImg;
+      if (!img) return;
+      const w = reMainCanvas.width;
+      const h = reMainCanvas.height;
+      reCtx.clearRect(0, 0, w, h);
+      reCtx.drawImage(img, 0, 0, w, h);
+
+      // Render Brush, Smart Erase, and Mosaic strokes
+      for (const s of reState.strokes) {
+        if (!s.points || !s.points.length) continue;
+        if (s.type === 'mosaic') {
+          const blk = Math.max(12, Math.round(s.size * (w / 420)));
+          for (const pt of s.points) {
+            const gx = Math.floor(pt.x / blk) * blk;
+            const gy = Math.floor(pt.y / blk) * blk;
+            for (let dy = -blk; dy <= blk; dy += blk) {
+              for (let dx = -blk; dx <= blk; dx += blk) {
+                const px = Math.max(0, Math.min(w - 1, gx + dx));
+                const py = Math.max(0, Math.min(h - 1, gy + dy));
+                const pixel = reCtx.getImageData(px, py, 1, 1).data;
+                reCtx.fillStyle = `rgb(${pixel[0]},${pixel[1]},${pixel[2]})`;
+                reCtx.fillRect(px, py, blk, blk);
+              }
+            }
+          }
+        } else {
+          reCtx.save();
+          reCtx.lineCap = 'round';
+          reCtx.lineJoin = 'round';
+          reCtx.lineWidth = Math.max(4, Math.round(s.size * (w / 420)));
+          reCtx.strokeStyle = s.type === 'erase' ? '#ffffff' : s.color;
+          reCtx.beginPath();
+          reCtx.moveTo(s.points[0].x, s.points[0].y);
+          for (let i = 1; i < s.points.length; i++) {
+            reCtx.lineTo(s.points[i].x, s.points[i].y);
+          }
+          reCtx.stroke();
+          reCtx.restore();
+        }
+      }
+
+      // Render Placed Text Annotations
+      for (const t of reState.texts) {
+        const fontSize = Math.max(20, Math.round(t.size * (w / 420)));
+        reCtx.save();
+        reCtx.font = `700 ${fontSize}px Inter, Arial, sans-serif`;
+        reCtx.fillStyle = t.color;
+        reCtx.textBaseline = 'middle';
+        reCtx.fillText(t.text, t.x, t.y);
+        reCtx.restore();
+      }
+    }
+
+    async function bakeCurrentRePageEdits() {
+      if (!reState.baseImg) return;
+      if (!reState.strokes.length && !reState.texts.length) return;
+      const updatedUrl = reMainCanvas.toDataURL('image/jpeg', 0.9);
+      reState.pages[reState.pageIdx] = updatedUrl;
+      reState.strokes = [];
+      reState.texts = [];
+      reState.baseImg = await loadImageFromUrl(updatedUrl);
+    }
+
+    function renderReToolStrip() {
+      const tools = RE_TOOLS_BY_CAT[reState.category] || [];
+      reToolsStrip.innerHTML = tools.map(t => `
+        <button type="button" class="re-tool-item ${reState.activeTool === t.id ? 'active' : ''}" data-re-tool="${t.id}">
+          <span class="re-tool-ico">${t.icon}</span>
+          <span>${t.label}</span>
+        </button>
+      `).join('');
+
+      reToolsStrip.querySelectorAll('[data-re-tool]').forEach(btn => {
+        btn.addEventListener('click', () => handleReToolSelect(btn.dataset.reTool));
+      });
+    }
+
+    async function handleReToolSelect(toolId) {
+      await bakeCurrentRePageEdits();
+      reState.activeTool = toolId;
+      renderReToolStrip();
+      reSubpanel.classList.remove('open');
+      reSubpanel.innerHTML = '';
+
+      if (toolId === 'cspdf') {
+        await commitEditorToDoc(false);
+        exportDocAsPdf(reState.docId, false);
+        return;
+      }
+
+      if (toolId === 'crop') {
+        openRecordCropEditor();
+        return;
+      }
+
+      if (toolId === 'filter') {
+        const filters = [
+          ['original', 'Original'],
+          ['lighten', 'Lighten'],
+          ['enhance', 'Enhance'],
+          ['magic', 'Magic Pro'],
+          ['noshadow', 'No Shadow'],
+          ['bw', 'B&W Crisp']
+        ];
+        reSubpanel.innerHTML = `
+          <div class="re-subpanel-row">
+            ${filters.map(([k, lbl]) => `<button type="button" class="re-mini-chip" data-re-flt="${k}">${lbl}</button>`).join('')}
+          </div>
+        `;
+        reSubpanel.classList.add('open');
+        reSubpanel.querySelectorAll('[data-re-flt]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            reSubpanel.querySelectorAll('[data-re-flt]').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            showToast(`Applying ${btn.textContent}...`);
+            const rawSrc = reState.rawPages[reState.pageIdx] || reState.pages[reState.pageIdx];
+            const rawImg = await loadImageFromUrl(rawSrc);
+            const fullCorners = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
+            const filteredUrl = warpAndFilterDocument(rawImg, fullCorners, btn.dataset.reFlt, 1350);
+            reState.pages[reState.pageIdx] = filteredUrl;
+            await loadRePage(reState.pageIdx);
+          });
+        });
+        return;
+      }
+
+      if (toolId === 'rotate') {
+        const c = document.createElement('canvas');
+        c.width = reMainCanvas.height;
+        c.height = reMainCanvas.width;
+        const cx = c.getContext('2d');
+        cx.translate(c.width / 2, c.height / 2);
+        cx.rotate(Math.PI / 2);
+        cx.drawImage(reState.baseImg, -reMainCanvas.width / 2, -reMainCanvas.height / 2);
+        const rotUrl = c.toDataURL('image/jpeg', 0.9);
+        reState.pages[reState.pageIdx] = rotUrl;
+        reState.rawPages[reState.pageIdx] = rotUrl;
+        await loadRePage(reState.pageIdx);
+        showToast('Rotated 90°');
+        return;
+      }
+
+      if (toolId === 'retake') {
+        document.getElementById('reRetakePageInput').click();
+        return;
+      }
+
+      if (toolId === 'edittext') {
+        showToast('Extracting editable text from page...');
+        try {
+          if (!window.Tesseract) throw new Error('OCR engine loading — check internet');
+          const res = await window.Tesseract.recognize(reState.pages[reState.pageIdx], 'eng');
+          const txt = (res && res.data && res.data.text ? res.data.text : '').trim();
+          docModalTitle.textContent = `Edit Page ${reState.pageIdx + 1} Text`;
+          docModalBody.innerHTML = `
+            <div class="field">
+              <label>Recognized Text (Edit & Copy or Save to Record)</label>
+              <textarea id="reOcrEditArea" rows="8">${escapeHtml(txt || 'No readable text detected.')}</textarea>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <button type="button" class="btn-emerald" id="reSaveOcrTxtBtn">Save Text</button>
+              <button type="button" class="btn-dark" id="reCopyOcrTxtBtn">Copy Text</button>
+            </div>
+          `;
+          docModalBody.querySelector('#reSaveOcrTxtBtn').addEventListener('click', () => {
+            const doc = state.docs.find(d => d.id === reState.docId);
+            if (doc) {
+              doc.ocrText = docModalBody.querySelector('#reOcrEditArea').value;
+              saveState();
+            }
+            docModal.classList.remove('open');
+            showToast('Text saved to record');
+          });
+          docModalBody.querySelector('#reCopyOcrTxtBtn').addEventListener('click', () => {
+            navigator.clipboard.writeText(docModalBody.querySelector('#reOcrEditArea').value).then(() => showToast('Copied!')).catch(() => {});
+          });
+          docModal.classList.add('open');
+        } catch (err) {
+          showToast(err.message || 'OCR failed');
+        }
+        return;
+      }
+
+      if (toolId === 'smarterase') {
+        reSubpanel.innerHTML = `
+          <div class="re-subpanel-row" style="justify-content:space-between;">
+            <span style="font-size:0.76rem;color:#cbd5e1;font-weight:700;">Drag on page to erase marks/blemishes</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="re-mini-chip" id="reUndoStrokeBtn">Undo</button>
+              <button type="button" class="re-mini-chip active" id="reApplyStrokeBtn">Apply</button>
+            </div>
+          </div>
+        `;
+        reSubpanel.classList.add('open');
+        reSubpanel.querySelector('#reUndoStrokeBtn').addEventListener('click', () => { reState.strokes.pop(); renderReCanvas(); });
+        reSubpanel.querySelector('#reApplyStrokeBtn').addEventListener('click', async () => {
+          await bakeCurrentRePageEdits();
+          reSubpanel.classList.remove('open');
+          showToast('Erased area applied');
+        });
+        return;
+      }
+
+      if (toolId === 'brush') {
+        const colors = ['#ef4444', '#10b981', '#2563eb', '#f59e0b', '#111827'];
+        reSubpanel.innerHTML = `
+          <div class="re-subpanel-row" style="justify-content:space-between;">
+            <div style="display:flex;gap:8px;align-items:center;">
+              ${colors.map(c => `<button type="button" class="re-color-dot ${reState.brushColor === c ? 'active' : ''}" data-bcol="${c}" style="background:${c};"></button>`).join('')}
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="re-mini-chip" id="reUndoBrushBtn">Undo</button>
+              <button type="button" class="re-mini-chip active" id="reApplyBrushBtn">Apply</button>
+            </div>
+          </div>
+        `;
+        reSubpanel.classList.add('open');
+        reSubpanel.querySelectorAll('[data-bcol]').forEach(dot => {
+          dot.addEventListener('click', () => {
+            reState.brushColor = dot.dataset.bcol;
+            reSubpanel.querySelectorAll('[data-bcol]').forEach(d => d.classList.remove('active'));
+            dot.classList.add('active');
+          });
+        });
+        reSubpanel.querySelector('#reUndoBrushBtn').addEventListener('click', () => { reState.strokes.pop(); renderReCanvas(); });
+        reSubpanel.querySelector('#reApplyBrushBtn').addEventListener('click', async () => {
+          await bakeCurrentRePageEdits();
+          reSubpanel.classList.remove('open');
+          showToast('Brush markup applied');
+        });
+        return;
+      }
+
+      if (toolId === 'mosaic') {
+        reSubpanel.innerHTML = `
+          <div class="re-subpanel-row" style="justify-content:space-between;">
+            <span style="font-size:0.76rem;color:#cbd5e1;font-weight:700;">Drag over sensitive details to pixelate</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="re-mini-chip" id="reUndoMosaicBtn">Undo</button>
+              <button type="button" class="re-mini-chip active" id="reApplyMosaicBtn">Apply</button>
+            </div>
+          </div>
+        `;
+        reSubpanel.classList.add('open');
+        reSubpanel.querySelector('#reUndoMosaicBtn').addEventListener('click', () => { reState.strokes.pop(); renderReCanvas(); });
+        reSubpanel.querySelector('#reApplyMosaicBtn').addEventListener('click', async () => {
+          await bakeCurrentRePageEdits();
+          reSubpanel.classList.remove('open');
+          showToast('Mosaic blur applied');
+        });
+        return;
+      }
+
+      if (toolId === 'addtext') {
+        const txt = prompt('Enter text to place on this page:');
+        if (!txt || !txt.trim()) return;
+        reState.texts.push({
+          text: txt.trim(),
+          x: Math.round(reMainCanvas.width * 0.25),
+          y: Math.round(reMainCanvas.height * 0.45),
+          color: '#111827',
+          size: 24
+        });
+        renderReCanvas();
+        reSubpanel.innerHTML = `
+          <div class="re-subpanel-row" style="justify-content:space-between;">
+            <span style="font-size:0.75rem;color:#cbd5e1;font-weight:700;">Drag text on page to position</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="re-mini-chip" data-tcol="#111827">Black</button>
+              <button type="button" class="re-mini-chip" data-tcol="#dc2626">Red</button>
+              <button type="button" class="re-mini-chip" data-tcol="#1d4ed8">Blue</button>
+              <button type="button" class="re-mini-chip active" id="reApplyTextBtn">Apply</button>
+            </div>
+          </div>
+        `;
+        reSubpanel.classList.add('open');
+        reSubpanel.querySelectorAll('[data-tcol]').forEach(b => {
+          b.addEventListener('click', () => {
+            if (reState.texts.length) reState.texts[reState.texts.length - 1].color = b.dataset.tcol;
+            renderReCanvas();
+          });
+        });
+        reSubpanel.querySelector('#reApplyTextBtn').addEventListener('click', async () => {
+          await bakeCurrentRePageEdits();
+          reSubpanel.classList.remove('open');
+          showToast('Text added to page');
+        });
+        return;
+      }
+
+      if (toolId === 'sign') {
+        await commitEditorToDoc(true);
+        toolSign();
+        return;
+      }
+
+      if (toolId === 'watermark') {
+        await commitEditorToDoc(true);
+        toolWatermark();
+        return;
+      }
+
+      if (toolId === 'reorder') {
+        await commitEditorToDoc(true);
+        toolReorder();
+        return;
+      }
+
+      if (toolId === 'collage') {
+        if (reState.pages.length < 2) {
+          showToast('Add at least 2 pages to create a collage');
+          return;
+        }
+        showToast('Creating 2-page collage...');
+        const img1 = await loadImageFromUrl(reState.pages[0]);
+        const img2 = await loadImageFromUrl(reState.pages[1]);
+        const W = 1240, H = 1754;
+        const c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        const cx = c.getContext('2d');
+        cx.fillStyle = '#ffffff';
+        cx.fillRect(0, 0, W, H);
+        const boxH = Math.floor((H - 90) / 2);
+        const drawFit = (im, yOff) => {
+          const s = Math.min((W - 80) / im.width, boxH / im.height);
+          const dw = im.width * s, dh = im.height * s;
+          cx.drawImage(im, (W - dw) / 2, yOff + (boxH - dh) / 2, dw, dh);
+        };
+        drawFit(img1, 30);
+        drawFit(img2, boxH + 60);
+        const colUrl = c.toDataURL('image/jpeg', 0.9);
+        reState.pages.push(colUrl);
+        reState.rawPages.push(colUrl);
+        reState.pageTitles.push('Collage');
+        await loadRePage(reState.pages.length - 1);
+        showToast('Collage page added');
+        return;
+      }
+
+      if (toolId === 'pagetitle') {
+        const cur = reState.pageTitles[reState.pageIdx] || '';
+        const val = prompt(`Page ${reState.pageIdx + 1} Title:`, cur);
+        if (val === null) return;
+        reState.pageTitles[reState.pageIdx] = val.trim();
+        await loadRePage(reState.pageIdx);
+        showToast('Page title updated');
+        return;
+      }
+
+      if (toolId === 'addpage') {
+        await commitEditorToDoc(true);
+        triggerAddPageToRecord();
+        return;
+      }
+
+      if (toolId === 'pagenum') {
+        for (let i = 0; i < reState.pages.length; i++) {
+          const im = await loadImageFromUrl(reState.pages[i]);
+          const c = document.createElement('canvas');
+          c.width = im.naturalWidth || im.width;
+          c.height = im.naturalHeight || im.height;
+          const cx = c.getContext('2d');
+          cx.drawImage(im, 0, 0);
+          const sz = Math.max(22, Math.round(c.height * 0.022));
+          cx.font = `700 ${sz}px Inter, Arial, sans-serif`;
+          cx.fillStyle = '#111827';
+          cx.textAlign = 'center';
+          cx.fillText(`${i + 1} / ${reState.pages.length}`, c.width / 2, c.height - sz);
+          reState.pages[i] = c.toDataURL('image/jpeg', 0.9);
+        }
+        await loadRePage(reState.pageIdx);
+        showToast('Page numbers stamped on all pages');
+      }
+    }
+
+    // Canvas Pointer Handlers for Brush, Smart Erase, Mosaic, and Text Dragging
+    function getReCanvasCoords(e) {
+      const rect = reMainCanvas.getBoundingClientRect();
+      return {
+        x: (e.clientX - rect.left) * (reMainCanvas.width / rect.width),
+        y: (e.clientY - rect.top) * (reMainCanvas.height / rect.height)
+      };
+    }
+
+    reMainCanvas.addEventListener('pointerdown', (e) => {
+      const pt = getReCanvasCoords(e);
+      if (reState.activeTool === 'addtext' && reState.texts.length) {
+        reState.dragTextIdx = reState.texts.length - 1;
+        reState.texts[reState.dragTextIdx].x = pt.x;
+        reState.texts[reState.dragTextIdx].y = pt.y;
+        reMainCanvas.setPointerCapture(e.pointerId);
+        renderReCanvas();
+        return;
+      }
+      if (reState.activeTool === 'brush' || reState.activeTool === 'mosaic' || reState.activeTool === 'smarterase') {
+        reState.drawing = true;
+        reMainCanvas.setPointerCapture(e.pointerId);
+        reState.strokes.push({
+          type: reState.activeTool === 'smarterase' ? 'erase' : reState.activeTool,
+          color: reState.brushColor,
+          size: reState.activeTool === 'mosaic' ? reState.mosaicSize : reState.brushSize,
+          points: [pt]
+        });
+        renderReCanvas();
+      }
+    });
+
+    reMainCanvas.addEventListener('pointermove', (e) => {
+      const pt = getReCanvasCoords(e);
+      if (reState.dragTextIdx >= 0) {
+        reState.texts[reState.dragTextIdx].x = pt.x;
+        reState.texts[reState.dragTextIdx].y = pt.y;
+        renderReCanvas();
+        return;
+      }
+      if (!reState.drawing || !reState.strokes.length) return;
+      reState.strokes[reState.strokes.length - 1].points.push(pt);
+      renderReCanvas();
+    });
+
+    ['pointerup', 'pointercancel'].forEach(ev => {
+      reMainCanvas.addEventListener(ev, () => {
+        reState.drawing = false;
+        reState.dragTextIdx = -1;
+      });
+    });
+
+    // Category Tabs Switching (Images | Markup | Page)
+    document.querySelectorAll('[data-re-cat]').forEach(tab => {
+      tab.addEventListener('click', async () => {
+        await bakeCurrentRePageEdits();
+        reState.category = tab.dataset.reCat;
+        reState.activeTool = null;
+        reSubpanel.classList.remove('open');
+        document.querySelectorAll('[data-re-cat]').forEach(t => t.classList.toggle('active', t === tab));
+        renderReToolStrip();
+      });
+    });
+
+    // Prev / Next Page Buttons
+    document.getElementById('rePrevPageBtn').addEventListener('click', async () => {
+      if (reState.pageIdx <= 0) return;
+      await bakeCurrentRePageEdits();
+      await loadRePage(reState.pageIdx - 1);
+    });
+    document.getElementById('reNextPageBtn').addEventListener('click', async () => {
+      if (reState.pageIdx >= reState.pages.length - 1) return;
+      await bakeCurrentRePageEdits();
+      await loadRePage(reState.pageIdx + 1);
+    });
+
+    // Delete Current Page (Trash Icon on Top-Left of Page)
+    document.getElementById('reDeletePageBtn').addEventListener('click', async () => {
+      if (reState.pages.length <= 1) {
+        showToast('A record must have at least 1 page');
+        return;
+      }
+      if (!confirm(`Delete page ${reState.pageIdx + 1}?`)) return;
+      reState.pages.splice(reState.pageIdx, 1);
+      reState.rawPages.splice(reState.pageIdx, 1);
+      reState.pageTitles.splice(reState.pageIdx, 1);
+      await loadRePage(Math.min(reState.pageIdx, reState.pages.length - 1));
+      showToast('Page removed');
+    });
+
+    // Retake Single Page Input Handler
+    document.getElementById('reRetakePageInput').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      showToast('Detecting edges for replaced page...');
+      const img = await readImageFile(file);
+      const corners = detectDocumentCorners(img);
+      const processed = warpAndFilterDocument(img, corners, state.defaultFilter || 'magic', 1350);
+      const raw = warpAndFilterDocument(img, corners, 'original', 1350);
+      reState.pages[reState.pageIdx] = processed;
+      reState.rawPages[reState.pageIdx] = raw;
+      await loadRePage(reState.pageIdx);
+      showToast('Page replaced');
+    });
+
+    async function commitEditorToDoc(closeEditorAfter = true) {
+      await bakeCurrentRePageEdits();
+      const doc = state.docs.find(d => d.id === reState.docId);
+      if (doc) {
+        doc.pages = reState.pages.slice();
+        doc.rawPages = reState.rawPages.slice();
+        doc.pageTitles = reState.pageTitles.slice();
+        saveState();
+        renderAll();
+        activeRecordPageIdx = reState.pageIdx;
+        renderRecordPages();
+      }
+      if (closeEditorAfter) {
+        recEditorOverlay.classList.remove('open');
+      }
+    }
+
+    document.getElementById('reCloseBtn').addEventListener('click', () => {
+      recEditorOverlay.classList.remove('open');
+    });
+
+    document.getElementById('reShareBtn').addEventListener('click', async () => {
+      await commitEditorToDoc(false);
+      exportDocAsPdf(reState.docId, true);
+    });
+
+    document.getElementById('reDoneBtn').addEventListener('click', async () => {
+      await commitEditorToDoc(true);
+      showToast('Changes saved');
+    });
+
+    // =========================================================================
+    // FULLSCREEN RECORD CROP EDITOR (Left | Right | Auto Crop | All + Batch Rotate)
+    // =========================================================================
+    const cropEditorOverlay = document.getElementById('cropEditorOverlay');
+    const ceCropCanvas = document.getElementById('ceCropCanvas');
+    const ceCtx = ceCropCanvas.getContext('2d');
+
+    let ceState = {
+      pageIdx: 0,
+      imgs: [],          // loaded HTMLImageElement per page
+      cornersList: [],   // per-page 4 normalized corners [{x,y}, ...]
+      cropModes: [],     // 'auto' | 'all'
+      draggingCorner: -1
+    };
+
+    async function openRecordCropEditor() {
+      if (!reState.pages || !reState.pages.length) return;
+      showToast('Loading crop frame...');
+      ceState.pageIdx = reState.pageIdx;
+      ceState.imgs = [];
+      ceState.cornersList = [];
+      ceState.cropModes = [];
+      ceState.draggingCorner = -1;
+
+      for (let i = 0; i < reState.pages.length; i++) {
+        const srcUrl = (reState.rawPages && reState.rawPages[i]) || reState.pages[i];
+        const im = await loadImageFromUrl(srcUrl);
+        ceState.imgs.push(im);
+        ceState.cornersList.push(detectDocumentCorners(im));
+        ceState.cropModes.push('auto');
+      }
+
+      updateCePageUI();
+      cropEditorOverlay.classList.add('open');
+    }
+
+    function updateCePageUI() {
+      const idx = ceState.pageIdx;
+      const total = ceState.imgs.length;
+      document.getElementById('cePageCounter').textContent = `${idx + 1}/${total}`;
+      document.getElementById('cePrevPageBtn').disabled = idx === 0;
+      document.getElementById('ceNextPageBtn').disabled = idx >= total - 1;
+
+      const mode = ceState.cropModes[idx] || 'auto';
+      document.getElementById('ceAutoCropBtn').classList.toggle('active', mode === 'auto');
+      document.getElementById('ceAllBtn').classList.toggle('active', mode === 'all');
+      drawCeCropCanvas();
+    }
+
+    function drawCeCropCanvas() {
+      const idx = ceState.pageIdx;
+      const img = ceState.imgs[idx];
+      const corners = ceState.cornersList[idx];
+      if (!img || !corners) return;
+
+      const stage = ceCropCanvas.parentElement;
+      const maxW = Math.max(260, stage.clientWidth - 28);
+      const maxH = Math.max(260, stage.clientHeight - 62);
+      const scale = Math.min(maxW / img.width, maxH / img.height);
+      const cw = Math.round(img.width * scale);
+      const ch = Math.round(img.height * scale);
+
+      ceCropCanvas.width = cw;
+      ceCropCanvas.height = ch;
+
+      ceCtx.drawImage(img, 0, 0, cw, ch);
+
+      const pts = corners.map(c => ({ x: c.x * cw, y: c.y * ch }));
+
+      // Darken outer region outside the 4-point crop polygon
+      ceCtx.save();
+      ceCtx.fillStyle = 'rgba(0, 0, 0, 0.48)';
+      ceCtx.beginPath();
+      ceCtx.rect(0, 0, cw, ch);
+      ceCtx.moveTo(pts[0].x, pts[0].y);
+      ceCtx.lineTo(pts[3].x, pts[3].y);
+      ceCtx.lineTo(pts[2].x, pts[2].y);
+      ceCtx.lineTo(pts[1].x, pts[1].y);
+      ceCtx.closePath();
+      ceCtx.fill('evenodd');
+      ceCtx.restore();
+
+      // Draw bright emerald crop border
+      ceCtx.strokeStyle = '#10b981';
+      ceCtx.lineWidth = 3;
+      ceCtx.beginPath();
+      ceCtx.moveTo(pts[0].x, pts[0].y);
+      pts.slice(1).forEach(p => ceCtx.lineTo(p.x, p.y));
+      ceCtx.closePath();
+      ceCtx.stroke();
+
+      // Draw pill handles along the midpoints of all 4 edges (matching CamScanner crop UI)
+      for (let i = 0; i < 4; i++) {
+        const a = pts[i];
+        const b = pts[(i + 1) % 4];
+        const mx = (a.x + b.x) / 2;
+        const my = (a.y + b.y) / 2;
+        const ang = Math.atan2(b.y - a.y, b.x - a.x);
+        ceCtx.save();
+        ceCtx.translate(mx, my);
+        ceCtx.rotate(ang);
+        ceCtx.fillStyle = '#ffffff';
+        ceCtx.strokeStyle = '#10b981';
+        ceCtx.lineWidth = 2.5;
+        ceCtx.beginPath();
+        ceCtx.roundRect(-14, -4.5, 28, 9, 4.5);
+        ceCtx.fill();
+        ceCtx.stroke();
+        ceCtx.restore();
+      }
+
+      // Draw 4 draggable white/emerald corner circles
+      pts.forEach(p => {
+        ceCtx.fillStyle = '#ffffff';
+        ceCtx.strokeStyle = '#10b981';
+        ceCtx.lineWidth = 3;
+        ceCtx.beginPath();
+        ceCtx.arc(p.x, p.y, 10, 0, Math.PI * 2);
+        ceCtx.fill();
+        ceCtx.stroke();
+      });
+    }
+
+    function rotateCorners90(corners, dir) {
+      // dir: -1 = Left (CCW 90°), +1 = Right (CW 90°)
+      if (dir === 1) {
+        const rot = corners.map(c => ({ x: 1 - c.y, y: c.x }));
+        return [rot[3], rot[0], rot[1], rot[2]];
+      } else {
+        const rot = corners.map(c => ({ x: c.y, y: 1 - c.x }));
+        return [rot[1], rot[2], rot[3], rot[0]];
+      }
+    }
+
+    async function rotateCeImageAt(idx, dir) {
+      const img = ceState.imgs[idx];
+      if (!img) return;
+      const c = document.createElement('canvas');
+      c.width = img.height;
+      c.height = img.width;
+      const cx = c.getContext('2d');
+      cx.translate(c.width / 2, c.height / 2);
+      cx.rotate(dir === 1 ? Math.PI / 2 : -Math.PI / 2);
+      cx.drawImage(img, -img.width / 2, -img.height / 2);
+      const url = c.toDataURL('image/jpeg', 0.92);
+      ceState.imgs[idx] = await loadImageFromUrl(url);
+      ceState.cornersList[idx] = rotateCorners90(ceState.cornersList[idx], dir);
+      reState.rawPages[idx] = url;
+    }
+
+    // Left (-90°)
+    document.getElementById('ceLeftBtn').addEventListener('click', async () => {
+      await rotateCeImageAt(ceState.pageIdx, -1);
+      drawCeCropCanvas();
+    });
+
+    // Right (+90°)
+    document.getElementById('ceRightBtn').addEventListener('click', async () => {
+      await rotateCeImageAt(ceState.pageIdx, 1);
+      drawCeCropCanvas();
+    });
+
+    // Batch Rotate (+90° across all pages in the record)
+    document.getElementById('ceBatchRotateBtn').addEventListener('click', async () => {
+      showToast(`Rotating all ${ceState.imgs.length} page(s)...`);
+      for (let i = 0; i < ceState.imgs.length; i++) {
+        await rotateCeImageAt(i, 1);
+      }
+      drawCeCropCanvas();
+      showToast('All pages rotated 90°');
+    });
+
+    // Auto Crop (re-runs 4-edge document detection)
+    document.getElementById('ceAutoCropBtn').addEventListener('click', () => {
+      const idx = ceState.pageIdx;
+      const img = ceState.imgs[idx];
+      if (!img) return;
+      ceState.cornersList[idx] = detectDocumentCorners(img);
+      ceState.cropModes[idx] = 'auto';
+      updateCePageUI();
+      showToast('Auto-detected document edges');
+    });
+
+    // All (expands crop polygon to 100% full image boundaries)
+    document.getElementById('ceAllBtn').addEventListener('click', () => {
+      const idx = ceState.pageIdx;
+      ceState.cornersList[idx] = [
+        { x: 0, y: 0 },
+        { x: 1, y: 0 },
+        { x: 1, y: 1 },
+        { x: 0, y: 1 }
+      ];
+      ceState.cropModes[idx] = 'all';
+      updateCePageUI();
+      showToast('Selected full page');
+    });
+
+    // Prev / Next Page inside Crop Overlay
+    document.getElementById('cePrevPageBtn').addEventListener('click', () => {
+      if (ceState.pageIdx <= 0) return;
+      ceState.pageIdx--;
+      updateCePageUI();
+    });
+    document.getElementById('ceNextPageBtn').addEventListener('click', () => {
+      if (ceState.pageIdx >= ceState.imgs.length - 1) return;
+      ceState.pageIdx++;
+      updateCePageUI();
+    });
+
+    // Drag 4 corners on ceCropCanvas
+    function getCeNormPos(e) {
+      const rect = ceCropCanvas.getBoundingClientRect();
+      return {
+        x: Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)),
+        y: Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height))
+      };
+    }
+
+    ceCropCanvas.addEventListener('pointerdown', (e) => {
+      const p = getCeNormPos(e);
+      const corners = ceState.cornersList[ceState.pageIdx];
+      if (!corners) return;
+      let bestIdx = -1, bestDist = 0.09;
+      corners.forEach((c, i) => {
+        const d = Math.hypot(c.x - p.x, c.y - p.y);
+        if (d < bestDist) { bestDist = d; bestIdx = i; }
+      });
+      if (bestIdx >= 0) {
+        ceState.draggingCorner = bestIdx;
+        ceCropCanvas.setPointerCapture(e.pointerId);
+      }
+    });
+
+    ceCropCanvas.addEventListener('pointermove', (e) => {
+      if (ceState.draggingCorner < 0) return;
+      const p = getCeNormPos(e);
+      ceState.cornersList[ceState.pageIdx][ceState.draggingCorner] = p;
+      drawCeCropCanvas();
+    });
+
+    ['pointerup', 'pointercancel'].forEach(ev => {
+      ceCropCanvas.addEventListener(ev, () => { ceState.draggingCorner = -1; });
+    });
+
+    // Cancel (✕)
+    document.getElementById('ceCancelBtn').addEventListener('click', () => {
+      cropEditorOverlay.classList.remove('open');
+    });
+
+    // Apply Crop (✓)
+    document.getElementById('ceApplyBtn').addEventListener('click', async () => {
+      showToast('Applying crop & perspective straighten...');
+      const doc = state.docs.find(d => d.id === reState.docId);
+      const fMode = (doc && doc.filter) || state.defaultFilter || 'magic';
+      for (let i = 0; i < ceState.imgs.length; i++) {
+        const im = ceState.imgs[i];
+        const corners = ceState.cornersList[i];
+        reState.pages[i] = warpAndFilterDocument(im, corners, fMode, 1350);
+        reState.rawPages[i] = warpAndFilterDocument(im, corners, 'original', 1350);
+      }
+      cropEditorOverlay.classList.remove('open');
+      await loadRePage(ceState.pageIdx);
+      showToast('Crop applied');
+    });
 
     function openRecordMoreSheet() {
       const doc = state.docs.find(d => d.id === activeRecordId);
@@ -3275,17 +3733,12 @@ ${doc.ocrText.slice(0, 1200)}` : '',
           <button type="button" class="more-tile" id="moreManagePagesBtn"><span>⊞</span><span>Manage Pages</span></button>
           <button type="button" class="more-tile" id="moreSignBtn"><span>✍️</span><span>Sign</span></button>
           <button type="button" class="more-tile" id="moreMergeBtn"><span>📑</span><span>Merge Files</span></button>
-          <button type="button" class="more-tile" id="moreEmailBtn"><span>📧</span><span>Email Copy</span></button>
           <button type="button" class="more-tile" id="moreDuplicateBtn"><span>📋</span><span>Duplicate</span></button>
         </div>
 
         <button type="button" class="more-delete-btn" id="moreDeleteBtn">Delete</button>
       `;
 
-      docModalBody.querySelector('#moreEmailBtn').addEventListener('click', async () => {
-        docModal.classList.remove('open');
-        await sendSingleDocEmailBackup(doc, true);
-      });
       docModalBody.querySelector('#moreTagsBtn').addEventListener('click', () => {
         docModal.classList.remove('open');
         document.getElementById('rvTagsBtn').click();
@@ -3318,7 +3771,6 @@ ${doc.ocrText.slice(0, 1200)}` : '',
       });
       docModalBody.querySelector('#moreDeleteBtn').addEventListener('click', () => {
         if (!confirm('Delete this record?')) return;
-        markDocDeletedInCloud(doc.id);
         state.docs = state.docs.filter(d => d.id !== doc.id);
         saveState();
         renderAll();
@@ -4542,7 +4994,6 @@ ${doc.ocrText.slice(0, 1200)}` : '',
           docModalBody.querySelector('#ptSave').addEventListener('click', () => {
             doc.pages = list.map((x) => x.p);
             doc.rawPages = list.map((x) => x.r);
-            doc.cloudSynced = false;
             saveState(); renderAll();
             ptDone(doc, 'Page order saved');
           });
@@ -4965,7 +5416,6 @@ ${doc.ocrText.slice(0, 1200)}` : '',
       }
       const count = state.selectedIds.length;
       if (!confirm(`Delete ${count} selected document(s)? This cannot be undone.`)) return;
-      state.selectedIds.forEach(id => markDocDeletedInCloud(id));
       state.docs = state.docs.filter(d => !state.selectedIds.includes(d.id));
       state.selectedIds = [];
       saveState();
@@ -5017,148 +5467,11 @@ ${doc.ocrText.slice(0, 1200)}` : '',
       showToast('Backup exported');
     }
 
-    setAutoEmailEnabled(isAutoEmailEnabled());
-    document.getElementById('setAutoEmailToggleRow').addEventListener('click', () => {
-      const next = !isAutoEmailEnabled();
-      setAutoEmailEnabled(next);
-      showToast(next ? 'Auto-email on every new scan: ON' : 'Auto-email turned OFF');
-    });
-
-    document.getElementById('setSendVaultEmailNowRow').addEventListener('click', () => {
-      sendFullVaultEmailBackup();
-    });
-
-    document.getElementById('setRestoreEmailCodeRow').addEventListener('click', () => {
-      docModalTitle.textContent = 'Restore Records from Email';
-      docModalBody.innerHTML = `
-        <p class="id-intro">Paste the <strong>Recovery Code</strong> from any SmartScan backup email to restore all records &amp; cloud image links onto this device.</p>
-        <div class="field">
-          <label for="emailRecoveryPasteBox">Recovery Code / JSON from Email</label>
-          <textarea id="emailRecoveryPasteBox" rows="6" placeholder='{"v":1,"email":"...","docs":[...]}'></textarea>
-        </div>
-        <button type="button" class="btn-emerald" id="runEmailRestoreBtn">Restore All Records Now</button>
-      `;
-      docModalBody.querySelector('#runEmailRestoreBtn').addEventListener('click', async () => {
-        const raw = docModalBody.querySelector('#emailRecoveryPasteBox').value.trim();
-        const jsonStart = raw.indexOf('{');
-        const jsonEnd = raw.lastIndexOf('}');
-        if (jsonStart === -1 || jsonEnd <= jsonStart) {
-          showToast('No valid recovery code found in pasted text');
-          return;
-        }
-        try {
-          const parsed = JSON.parse(raw.slice(jsonStart, jsonEnd + 1));
-          const incoming = Array.isArray(parsed.docs) ? parsed.docs : [];
-          if (!incoming.length) {
-            showToast('No records found in recovery code');
-            return;
-          }
-          const existingIds = new Set(state.docs.map(d => String(d.id)));
-          let added = 0;
-          incoming.forEach(item => {
-            if (!item || !item.id) return;
-            const urls = Array.isArray(item.pageUrls) ? item.pageUrls : (Array.isArray(item.pages) ? item.pages : []);
-            if (!urls.length || existingIds.has(String(item.id))) return;
-            state.docs.unshift({
-              id: String(item.id),
-              title: item.title || 'Recovered Scan',
-              createdAt: Number(item.createdAt) || Date.now(),
-              filter: item.filter || 'magic',
-              pages: urls,
-              rawPages: urls.slice(),
-              cloudPageUrls: urls,
-              ocrText: item.ocrText || '',
-              cloudSynced: true,
-              emailSent: true
-            });
-            existingIds.add(String(item.id));
-            added++;
-          });
-          state.docs.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
-          await saveWorkspaceToIdb(cloudUserEmail, {
-            docs: state.docs, folders: state.folders, defaultFilter: state.defaultFilter, pageSize: state.pageSize
-          });
-          renderAll();
-          docModal.classList.remove('open');
-          showToast(`Restored ${added} record(s) from email!`);
-        } catch (err) {
-          showToast('Could not read recovery code — copy the full JSON block from your email');
-        }
-      });
-      docModal.classList.add('open');
-    });
-
-    document.getElementById('cloudBackupTopBtn').addEventListener('click', () => queueCloudSync(true));
-    document.getElementById('meExportAllBtn').addEventListener('click', () => queueCloudSync(true));
-    document.getElementById('setCloudSyncRow').addEventListener('click', () => queueCloudSync(true));
-    document.getElementById('setExportJsonRow').addEventListener('click', exportBackupJson);
-
-    document.getElementById('setCloudCfgRow').addEventListener('click', () => {
-      docModalTitle.textContent = 'Cloud & Email Service Settings';
-      docModalBody.innerHTML = `
-        <p class="id-intro">Configure Supabase Cloud Storage and EmailJS delivery so your records persist across devices and arrive in your inbox.</p>
-        <div class="field"><label for="sbUrlInp">Supabase Project URL</label><input type="url" id="sbUrlInp" value="${escapeHtml(cloudCfg.url)}" /></div>
-        <div class="field"><label for="sbKeyInp">Supabase Publishable / Anon Key</label><input type="text" id="sbKeyInp" value="${escapeHtml(cloudCfg.anonKey)}" /></div>
-        <div class="field"><label for="sbBucketInp">Storage Bucket Name</label><input type="text" id="sbBucketInp" value="${escapeHtml(cloudCfg.bucket)}" /></div>
-        <div class="field"><label for="ejsSvcInp">EmailJS Service ID</label><input type="text" id="ejsSvcInp" value="${escapeHtml(cloudCfg.emailServiceId)}" /></div>
-        <div class="field"><label for="ejsTplInp">EmailJS Template ID</label><input type="text" id="ejsTplInp" value="${escapeHtml(cloudCfg.emailTemplateId)}" /></div>
-        <div class="field"><label for="ejsPubInp">EmailJS Public Key</label><input type="text" id="ejsPubInp" value="${escapeHtml(cloudCfg.emailPublicKey)}" /></div>
-        <button type="button" class="btn-emerald" id="saveSbCfgModalBtn">Save &amp; Sync Now</button>
-      `;
-      docModalBody.querySelector('#saveSbCfgModalBtn').addEventListener('click', () => {
-        cloudCfg.url = docModalBody.querySelector('#sbUrlInp').value.trim().replace(/\/+$/, '');
-        cloudCfg.anonKey = docModalBody.querySelector('#sbKeyInp').value.trim();
-        cloudCfg.bucket = docModalBody.querySelector('#sbBucketInp').value.trim() || 'cloud_vault_files';
-        cloudCfg.emailServiceId = docModalBody.querySelector('#ejsSvcInp').value.trim() || DEFAULT_CLOUD_CFG.emailServiceId;
-        cloudCfg.emailTemplateId = docModalBody.querySelector('#ejsTplInp').value.trim() || DEFAULT_CLOUD_CFG.emailTemplateId;
-        cloudCfg.emailPublicKey = docModalBody.querySelector('#ejsPubInp').value.trim() || DEFAULT_CLOUD_CFG.emailPublicKey;
-        localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudCfg));
-        docModal.classList.remove('open');
-        queueCloudSync(true);
-      });
-      docModal.classList.add('open');
-    });
-
-    async function initCloudAccountSession(email) {
-      cloudUserEmail = String(email || '').trim().toLowerCase();
-      localStorage.setItem(CLOUD_USER_KEY, cloudUserEmail);
-      document.getElementById('cloudAuthOverlay').classList.remove('open');
-      const lbl = document.getElementById('meCloudEmailLabel');
-      if (lbl) lbl.textContent = cloudUserEmail;
-
-      const idbData = await loadWorkspaceFromIdb(cloudUserEmail);
-      if (idbData && Array.isArray(idbData.docs)) {
-        state.docs = idbData.docs;
-        if (Array.isArray(idbData.folders)) state.folders = idbData.folders;
-        if (idbData.defaultFilter) state.defaultFilter = idbData.defaultFilter;
-        if (idbData.pageSize) state.pageSize = idbData.pageSize;
-      }
-      renderAll();
-      queueCloudSync(false);
-    }
-
-    document.getElementById('cloudAuthForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const email = document.getElementById('cloudEmailInput').value.trim().toLowerCase();
-      if (!email) return;
-      await initCloudAccountSession(email);
-      showToast('Cloud account connected');
-    });
-
-    document.getElementById('setSwitchCloudUserRow').addEventListener('click', () => {
-      localStorage.removeItem(CLOUD_USER_KEY);
-      cloudUserEmail = '';
-      document.getElementById('cloudAuthOverlay').classList.add('open');
-    });
-
-    window.addEventListener('online', () => queueCloudSync(false));
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && cloudUserEmail) queueCloudSync(false);
-    });
+    document.getElementById('cloudBackupTopBtn').addEventListener('click', exportBackupJson);
+    document.getElementById('meExportAllBtn').addEventListener('click', exportBackupJson);
 
     document.getElementById('meClearAllRow').addEventListener('click', () => {
       if (!confirm('Delete ALL scans from this device? Export a backup first if you need them.')) return;
-      state.docs.forEach(d => markDocDeletedInCloud(d.id));
       state.docs = [];
       state.selectedIds = [];
       saveState();
@@ -5326,44 +5639,20 @@ ${doc.ocrText.slice(0, 1200)}` : '',
     });
 
     $id('setEmailRow').addEventListener('click', () => {
-      const body = encodeURIComponent(`\n\n—\nCloudVault ${APP_BUILD}\n${navigator.userAgent}`);
-      window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('CloudVault Support')}&body=${body}`;
+      const body = encodeURIComponent(`\n\n—\nSmartScan Pro ${APP_BUILD}\n${navigator.userAgent}`);
+      window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('SmartScan Pro Support')}&body=${body}`;
     });
 
     // ----- updates -----
     let updateAvailable = null;
-    async function clearCachesAndReload(targetVer) {
-      showToast(`Updating to ${targetVer || APP_BUILD}…`);
-      try {
-        if ('serviceWorker' in navigator) {
-          const regs = await navigator.serviceWorker.getRegistrations();
-          await Promise.all(regs.map((r) => r.unregister()));
-        }
-        if (window.caches) {
-          const keys = await caches.keys();
-          await Promise.all(keys.map((k) => caches.delete(k)));
-        }
-      } catch (_) {}
-      location.replace(location.pathname + '?v=' + Date.now() + location.hash);
-    }
-
     async function checkForUpdates(silent) {
       const label = $id('updateLabel');
       if (!silent) label.textContent = 'Checking…';
       try {
-        let latest = null;
-        const res = await fetch('./index.html?_u=' + Date.now(), { cache: 'no-store' });
-        if (res.ok) {
-          const m = (await res.text()).match(/name="app-build" content="([^"]+)"/);
-          latest = m && m[1];
-        }
-        if (!latest) {
-          const swRes = await fetch('./sw.js?_u=' + Date.now(), { cache: 'no-store' });
-          if (swRes.ok) {
-            const sm = (await swRes.text()).match(/CACHE_NAME\s*=\s*['"][^'"]*?(v\d+)['"]/);
-            latest = sm && sm[1];
-          }
-        }
+        const res = await fetch('./index.html?check=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) throw new Error('bad response');
+        const m = (await res.text()).match(/name="app-build" content="([^"]+)"/);
+        const latest = m && m[1];
         if (latest && latest !== APP_BUILD) {
           updateAvailable = latest;
           label.innerHTML = `<span class="warn">Update ${latest}</span>`;
@@ -5371,27 +5660,31 @@ ${doc.ocrText.slice(0, 1200)}` : '',
         } else {
           updateAvailable = null;
           label.textContent = APP_BUILD;
-          if (!silent) {
-            await clearCachesAndReload(APP_BUILD);
-          }
+          if (!silent) showToast(`You’re on the latest version (${APP_BUILD})`);
         }
       } catch (_) {
         label.textContent = APP_BUILD;
-        if (!silent) showToast('Offline — running ' + APP_BUILD);
+        if (!silent) showToast('Can’t check right now — connect to the internet');
       }
     }
     function showUpdateDialog() {
       docModalTitle.textContent = 'Update available';
       docModalBody.innerHTML = `
-        <p class="id-intro">A newer version of CloudVault is ready: <strong>${APP_BUILD}</strong> → <strong>${updateAvailable}</strong>. Your cloud &amp; local scans stay safe.</p>
+        <p class="id-intro">A newer version of SmartScan Pro is ready: <strong>${APP_BUILD}</strong> → <strong>${updateAvailable}</strong>. Your scans stay on your device.</p>
         <button type="button" class="btn-emerald" id="updNow">Update now</button>`;
       docModal.classList.add('open');
-      docModalBody.querySelector('#updNow').addEventListener('click', () => clearCachesAndReload(updateAvailable));
+      docModalBody.querySelector('#updNow').addEventListener('click', async () => {
+        showToast('Updating…');
+        try {
+          if ('serviceWorker' in navigator) (await navigator.serviceWorker.getRegistrations()).forEach((r) => r.unregister());
+          if (window.caches) (await caches.keys()).forEach((k) => caches.delete(k));
+        } catch (_) {}
+        location.reload();
+      });
     }
     $id('setUpdateRow').addEventListener('click', () => {
       if (updateAvailable) showUpdateDialog(); else checkForUpdates(false);
     });
-    try { if (/[?&]_?v=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (_) {}
 
     // ----- install / share / storage -----
     let deferredInstall = null;
@@ -5421,132 +5714,7 @@ ${doc.ocrText.slice(0, 1200)}` : '',
       window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
     }
 
-    // =========================================================================
-    // CLOUDVAULT MERGED EXTENSIONS (AUTO-NAMING, LOSSLESS ORIGINAL & OTP LOGIN)
-    // =========================================================================
-    window._cvCat = 'all';
-
-    function inferSmartDocumentTitle(ocrText, fallbackPrefix = 'CloudVault') {
-      const raw = String(ocrText || '').replace(/\s+/g, ' ').trim();
-      const d = new Date();
-      const stamp = `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}-${d.getFullYear()} ${String(d.getHours()).padStart(2, '0')}.${String(d.getMinutes()).padStart(2, '0')}`;
-      if (!raw) return `${fallbackPrefix} ${stamp}`;
-
-      let kind = fallbackPrefix;
-      if (/\b(?:tax\s*declaration|tax\s*return|vat\s*declaration|withholding\s*tax|tin\b|mor\b|erca\b)\b/i.test(raw)) {
-        kind = 'Tax_Declaration';
-      } else if (/\b(?:receipt|telebirr|commercial\s*bank|cbe\b|abyssinia|awash|dashen|paid\s*etb|transaction)\b/i.test(raw)) {
-        kind = 'Receipt';
-      } else if (/\b(?:invoice|proforma|vat\s*15%|subtotal)\b/i.test(raw)) {
-        kind = 'Invoice';
-      } else if (/\b(?:passport|driver\s*licen[sc]e|identity\s*card|national\s*id|certificate)\b/i.test(raw)) {
-        kind = 'ID_Document';
-      }
-
-      const tinM = /\bTIN\s*[:#\-]?\s*([0-9]{7,13})\b/i.exec(raw);
-      const amtM = /\b(?:ETB|Birr)\s*([0-9][0-9,]*(?:\.\d{1,2})?)/i.exec(raw);
-      const extra = tinM ? `TIN-${tinM[1]}` : (amtM ? `ETB-${amtM[1].replace(/,/g, '')}` : '');
-      return [kind, extra, stamp].filter(Boolean).join('_');
-    }
-
-    document.querySelectorAll('#cvCategoryBar .cv-fchip').forEach(ch => {
-      ch.addEventListener('click', () => {
-        document.querySelectorAll('#cvCategoryBar .cv-fchip').forEach(x => x.classList.remove('active'));
-        ch.classList.add('active');
-        window._cvCat = ch.dataset.cvcat;
-        renderAll();
-      });
-    });
-
-    const cvSortEl = document.getElementById('cvSortSelect');
-    if (cvSortEl) cvSortEl.addEventListener('change', renderAll);
-
-    document.getElementById('cvTabEmailLogin').addEventListener('click', () => {
-      document.getElementById('cvTabEmailLogin').classList.add('active');
-      document.getElementById('cvTabOtpCode').classList.remove('active');
-      document.getElementById('cloudAuthForm').style.display = 'block';
-      document.getElementById('cvOtpRecoveryBox').style.display = 'none';
-    });
-
-    document.getElementById('cvTabOtpCode').addEventListener('click', () => {
-      document.getElementById('cvTabOtpCode').classList.add('active');
-      document.getElementById('cvTabEmailLogin').classList.remove('active');
-      document.getElementById('cloudAuthForm').style.display = 'none';
-      document.getElementById('cvOtpRecoveryBox').style.display = 'block';
-      const e1 = document.getElementById('cloudEmailInput').value.trim();
-      if (e1 && !document.getElementById('cvOtpEmailInp').value.trim()) {
-        document.getElementById('cvOtpEmailInp').value = e1;
-      }
-    });
-
-    let cvOtpCode = '';
-    document.getElementById('cvSendOtpBtn').addEventListener('click', async () => {
-      const em = document.getElementById('cvOtpEmailInp').value.trim().toLowerCase();
-      if (!em) { showToast('Enter your email first'); return; }
-      cvOtpCode = String(Math.floor(100000 + Math.random() * 900000));
-      try {
-        await dispatchRecordBackupEmail('CloudVault Recovery Code', `Your 6-digit CloudVault code is: ${cvOtpCode}`, cvOtpCode);
-        showToast(`Verification code sent to ${em}`);
-      } catch (err) {
-        showToast('Could not send code: ' + (err && err.message ? err.message : 'Check connection'));
-      }
-    });
-
-    document.getElementById('cvConfirmOtpBtn').addEventListener('click', async () => {
-      const em = document.getElementById('cvOtpEmailInp').value.trim().toLowerCase();
-      const code = document.getElementById('cvVerifyOtpInp').value.trim();
-      if (!em) { showToast('Enter email address'); return; }
-      if (!cvOtpCode || code !== cvOtpCode) { showToast('Invalid 6-digit code'); return; }
-      cvOtpCode = '';
-      await initCloudAccountSession(em);
-      showToast('Email verified — CloudVault connected');
-    });
-
-    document.getElementById('cvRestoreCodeBtn').addEventListener('click', async () => {
-      const raw = document.getElementById('cvPasteCodeBox').value.trim();
-      const s = raw.indexOf('{'), e = raw.lastIndexOf('}');
-      if (s === -1 || e <= s) { showToast('Paste a valid recovery code'); return; }
-      try {
-        const parsed = JSON.parse(raw.slice(s, e + 1));
-        const em = (parsed.email || document.getElementById('cvOtpEmailInp').value || document.getElementById('cloudEmailInput').value || '').trim().toLowerCase();
-        if (!em) { showToast('Enter your email address first'); return; }
-        await initCloudAccountSession(em);
-        const list = Array.isArray(parsed.docs) ? parsed.docs : [];
-        const existing = new Set(state.docs.map(d => String(d.id)));
-        let added = 0;
-        list.forEach(item => {
-          if (!item || !item.id || existing.has(String(item.id))) return;
-          const urls = Array.isArray(item.pageUrls) ? item.pageUrls : (Array.isArray(item.pages) ? item.pages : []);
-          if (!urls.length) return;
-          state.docs.unshift({
-            id: String(item.id),
-            title: item.title || 'Recovered CloudVault Doc',
-            createdAt: Number(item.createdAt) || Date.now(),
-            filter: item.filter || 'magic',
-            pages: urls,
-            rawPages: urls.slice(),
-            cloudPageUrls: urls,
-            ocrText: item.ocrText || '',
-            cloudSynced: true,
-            emailSent: true
-          });
-          existing.add(String(item.id));
-          added++;
-        });
-        saveState();
-        renderAll();
-        showToast(added ? `Restored ${added} record(s)` : 'No new records in code');
-      } catch (_) {
-        showToast('Could not parse recovery code');
-      }
-    });
-
-    if (cloudUserEmail) {
-      initCloudAccountSession(cloudUserEmail);
-    } else {
-      document.getElementById('cloudAuthOverlay').classList.add('open');
-      renderAll();
-    }
+    renderAll();
   </script>
 </body>
 </html>
