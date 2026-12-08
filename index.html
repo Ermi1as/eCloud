@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#141619" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>SmartScan Pro — Edge-Detecting Document Scanner &amp; PDF Studio</title>
+  <title>CloudVault — Lossless Cloud Storage &amp; Edge Scanner</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%2310b981'/%3E%3Cpath d='M30 42V30h12M90 42V30H78M30 78v12h12M90 78v12H78' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round'/%3E%3Crect x='36' y='46' width='48' height='28' rx='4' fill='none' stroke='%23fff' stroke-width='6'/%3E%3Cline x1='26' y1='60' x2='94' y2='60' stroke='%23a7f3d0' stroke-width='5'/%3E%3C/svg%3E" />
@@ -74,6 +74,32 @@
     .cloud-pill.offline {
       background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35);
     }
+
+
+    .cv-filter-bar {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .cv-filter-bar::-webkit-scrollbar { display: none; }
+    .cv-fchip {
+      flex-shrink: 0; border: 1px solid var(--border); background: var(--surface-1);
+      color: var(--muted); border-radius: 999px; padding: 6px 12px; font-size: 0.74rem;
+      font-weight: 700; cursor: pointer;
+    }
+    .cv-fchip.active { background: #10b981; border-color: #10b981; color: #052e16; }
+    .cv-sort-select {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      border-radius: 9px; padding: 5px 8px; font-size: 0.72rem; font-weight: 700; outline: none;
+    }
+    .cv-auth-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--surface-2); padding: 4px; border-radius: 12px; margin-bottom: 14px;
+    }
+    .cv-atab {
+      border: none; background: transparent; color: var(--muted);
+      padding: 8px; border-radius: 9px; font-size: 0.8rem; font-weight: 800; cursor: pointer;
+    }
+    .cv-atab.active { background: #10b981; color: #052e16; }
 
     /* ---------- Top Search & Status Header ---------- */
     .topbar {
@@ -796,13 +822,33 @@
       <p style="font-size:0.82rem;color:var(--muted);line-height:1.45;margin-bottom:16px;">
         Every scanned, edge-cropped &amp; enhanced document is backed up to your cloud account. Sign in with your email so you can recover all your files even if your phone is lost.
       </p>
+      <div class="cv-auth-tabs">
+        <button type="button" class="cv-atab active" id="cvTabEmailLogin">Email Sign In</button>
+        <button type="button" class="cv-atab" id="cvTabOtpCode">OTP &amp; Recovery Code</button>
+      </div>
       <form id="cloudAuthForm">
         <div class="field">
           <label for="cloudEmailInput">Recovery Email Address</label>
           <input type="email" id="cloudEmailInput" required placeholder="you@gmail.com" autocomplete="email" />
         </div>
-        <button type="submit" class="btn-emerald">Connect Cloud &amp; Open Scanner</button>
+        <button type="submit" class="btn-emerald">Connect Cloud &amp; Open CloudVault</button>
       </form>
+      <div id="cvOtpRecoveryBox" style="display:none;">
+        <div class="field">
+          <label for="cvOtpEmailInp">Email for 6-Digit Code</label>
+          <input type="email" id="cvOtpEmailInp" placeholder="you@gmail.com" autocomplete="email" />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+          <button type="button" class="btn-dark" id="cvSendOtpBtn">Send 6-Digit Code</button>
+          <input type="text" id="cvVerifyOtpInp" inputmode="numeric" maxlength="6" placeholder="Code" style="padding:10px;border-radius:11px;border:1px solid var(--border);background:var(--surface-2);color:#fff;text-align:center;font-weight:800;" />
+        </div>
+        <button type="button" class="btn-emerald" id="cvConfirmOtpBtn" style="margin-bottom:12px;">Verify &amp; Sign In</button>
+        <div class="field">
+          <label for="cvPasteCodeBox">Or Paste Email Recovery Code / JSON</label>
+          <textarea id="cvPasteCodeBox" rows="3" placeholder='{"v":1,"email":"...","docs":[...]}'></textarea>
+        </div>
+        <button type="button" class="btn-dark" id="cvRestoreCodeBtn">Restore Vault from Code</button>
+      </div>
     </div>
   </div>
 
@@ -890,9 +936,23 @@
         </button>
       </div>
 
+      <div class="cv-filter-bar" id="cvCategoryBar">
+        <button type="button" class="cv-fchip active" data-cvcat="all">All</button>
+        <button type="button" class="cv-fchip" data-cvcat="receipt">Receipts</button>
+        <button type="button" class="cv-fchip" data-cvcat="tax">Tax Declarations</button>
+        <button type="button" class="cv-fchip" data-cvcat="id">IDs &amp; Certs</button>
+        <button type="button" class="cv-fchip" data-cvcat="original">Lossless Originals</button>
+      </div>
       <div class="sec-head">
         <h3>Recents</h3>
-        <button type="button" class="sec-link" id="viewAllFilesBtn">View All &gt;</button>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <select id="cvSortSelect" class="cv-sort-select" aria-label="Sort documents">
+            <option value="newest">Newest</option>
+            <option value="oldest">Oldest</option>
+            <option value="name">Name (A–Z)</option>
+          </select>
+          <button type="button" class="sec-link" id="viewAllFilesBtn">View All &gt;</button>
+        </div>
       </div>
 
       <div id="recentsListContainer"></div>
@@ -2903,7 +2963,21 @@ ${doc.ocrText.slice(0, 1200)}` : '',
     // =========================================================================
     function renderAll() {
       const q = (document.getElementById('docSearchInput').value || '').toLowerCase().trim();
-      const filtered = state.docs.filter(d => !q || (d.title || '').toLowerCase().includes(q) || (d.ocrText || '').toLowerCase().includes(q));
+      let filtered = state.docs.filter(d => {
+        if (window._cvCat && window._cvCat !== 'all') {
+          const t = `${d.title || ''} ${d.filter || ''} ${d.ocrText || ''}`.toLowerCase();
+          if (window._cvCat === 'receipt' && !/receipt|telebirr|cbe|etb|birr|paid|invoice/.test(t)) return false;
+          if (window._cvCat === 'tax' && !/tax|declaration|tin|vat|mor|erca/.test(t)) return false;
+          if (window._cvCat === 'id' && !/id|card|license|passport|certificate/.test(t)) return false;
+          if (window._cvCat === 'original' && !d.losslessOriginal) return false;
+        }
+        return !q || (d.title || '').toLowerCase().includes(q) || (d.ocrText || '').toLowerCase().includes(q);
+      });
+      const sortSel = document.getElementById('cvSortSelect');
+      const sMode = sortSel ? sortSel.value : 'newest';
+      if (sMode === 'oldest') filtered = filtered.slice().sort((a, b) => Number(a.createdAt || 0) - Number(b.createdAt || 0));
+      else if (sMode === 'name') filtered = filtered.slice().sort((a, b) => String(a.title || '').localeCompare(String(b.title || '')));
+      else filtered = filtered.slice().sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
 
       const totalPages = state.docs.reduce((s, d) => s + (d.pages ? d.pages.length : 1), 0);
       document.getElementById('filesTotalCount').textContent = state.docs.length;
@@ -5308,6 +5382,126 @@ ${doc.ocrText.slice(0, 1200)}` : '',
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
     }
+
+    // =========================================================================
+    // CLOUDVAULT MERGED EXTENSIONS (AUTO-NAMING, LOSSLESS ORIGINAL & OTP LOGIN)
+    // =========================================================================
+    window._cvCat = 'all';
+
+    function inferSmartDocumentTitle(ocrText, fallbackPrefix = 'CloudVault') {
+      const raw = String(ocrText || '').replace(/\s+/g, ' ').trim();
+      const d = new Date();
+      const stamp = `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}-${d.getFullYear()} ${String(d.getHours()).padStart(2, '0')}.${String(d.getMinutes()).padStart(2, '0')}`;
+      if (!raw) return `${fallbackPrefix} ${stamp}`;
+
+      let kind = fallbackPrefix;
+      if (/\b(?:tax\s*declaration|tax\s*return|vat\s*declaration|withholding\s*tax|tin\b|mor\b|erca\b)\b/i.test(raw)) {
+        kind = 'Tax_Declaration';
+      } else if (/\b(?:receipt|telebirr|commercial\s*bank|cbe\b|abyssinia|awash|dashen|paid\s*etb|transaction)\b/i.test(raw)) {
+        kind = 'Receipt';
+      } else if (/\b(?:invoice|proforma|vat\s*15%|subtotal)\b/i.test(raw)) {
+        kind = 'Invoice';
+      } else if (/\b(?:passport|driver\s*licen[sc]e|identity\s*card|national\s*id|certificate)\b/i.test(raw)) {
+        kind = 'ID_Document';
+      }
+
+      const tinM = /\bTIN\s*[:#\-]?\s*([0-9]{7,13})\b/i.exec(raw);
+      const amtM = /\b(?:ETB|Birr)\s*([0-9][0-9,]*(?:\.\d{1,2})?)/i.exec(raw);
+      const extra = tinM ? `TIN-${tinM[1]}` : (amtM ? `ETB-${amtM[1].replace(/,/g, '')}` : '');
+      return [kind, extra, stamp].filter(Boolean).join('_');
+    }
+
+    document.querySelectorAll('#cvCategoryBar .cv-fchip').forEach(ch => {
+      ch.addEventListener('click', () => {
+        document.querySelectorAll('#cvCategoryBar .cv-fchip').forEach(x => x.classList.remove('active'));
+        ch.classList.add('active');
+        window._cvCat = ch.dataset.cvcat;
+        renderAll();
+      });
+    });
+
+    const cvSortEl = document.getElementById('cvSortSelect');
+    if (cvSortEl) cvSortEl.addEventListener('change', renderAll);
+
+    document.getElementById('cvTabEmailLogin').addEventListener('click', () => {
+      document.getElementById('cvTabEmailLogin').classList.add('active');
+      document.getElementById('cvTabOtpCode').classList.remove('active');
+      document.getElementById('cloudAuthForm').style.display = 'block';
+      document.getElementById('cvOtpRecoveryBox').style.display = 'none';
+    });
+
+    document.getElementById('cvTabOtpCode').addEventListener('click', () => {
+      document.getElementById('cvTabOtpCode').classList.add('active');
+      document.getElementById('cvTabEmailLogin').classList.remove('active');
+      document.getElementById('cloudAuthForm').style.display = 'none';
+      document.getElementById('cvOtpRecoveryBox').style.display = 'block';
+      const e1 = document.getElementById('cloudEmailInput').value.trim();
+      if (e1 && !document.getElementById('cvOtpEmailInp').value.trim()) {
+        document.getElementById('cvOtpEmailInp').value = e1;
+      }
+    });
+
+    let cvOtpCode = '';
+    document.getElementById('cvSendOtpBtn').addEventListener('click', async () => {
+      const em = document.getElementById('cvOtpEmailInp').value.trim().toLowerCase();
+      if (!em) { showToast('Enter your email first'); return; }
+      cvOtpCode = String(Math.floor(100000 + Math.random() * 900000));
+      try {
+        await dispatchRecordBackupEmail('CloudVault Recovery Code', `Your 6-digit CloudVault code is: ${cvOtpCode}`, cvOtpCode);
+        showToast(`Verification code sent to ${em}`);
+      } catch (err) {
+        showToast('Could not send code: ' + (err && err.message ? err.message : 'Check connection'));
+      }
+    });
+
+    document.getElementById('cvConfirmOtpBtn').addEventListener('click', async () => {
+      const em = document.getElementById('cvOtpEmailInp').value.trim().toLowerCase();
+      const code = document.getElementById('cvVerifyOtpInp').value.trim();
+      if (!em) { showToast('Enter email address'); return; }
+      if (!cvOtpCode || code !== cvOtpCode) { showToast('Invalid 6-digit code'); return; }
+      cvOtpCode = '';
+      await initCloudAccountSession(em);
+      showToast('Email verified — CloudVault connected');
+    });
+
+    document.getElementById('cvRestoreCodeBtn').addEventListener('click', async () => {
+      const raw = document.getElementById('cvPasteCodeBox').value.trim();
+      const s = raw.indexOf('{'), e = raw.lastIndexOf('}');
+      if (s === -1 || e <= s) { showToast('Paste a valid recovery code'); return; }
+      try {
+        const parsed = JSON.parse(raw.slice(s, e + 1));
+        const em = (parsed.email || document.getElementById('cvOtpEmailInp').value || document.getElementById('cloudEmailInput').value || '').trim().toLowerCase();
+        if (!em) { showToast('Enter your email address first'); return; }
+        await initCloudAccountSession(em);
+        const list = Array.isArray(parsed.docs) ? parsed.docs : [];
+        const existing = new Set(state.docs.map(d => String(d.id)));
+        let added = 0;
+        list.forEach(item => {
+          if (!item || !item.id || existing.has(String(item.id))) return;
+          const urls = Array.isArray(item.pageUrls) ? item.pageUrls : (Array.isArray(item.pages) ? item.pages : []);
+          if (!urls.length) return;
+          state.docs.unshift({
+            id: String(item.id),
+            title: item.title || 'Recovered CloudVault Doc',
+            createdAt: Number(item.createdAt) || Date.now(),
+            filter: item.filter || 'magic',
+            pages: urls,
+            rawPages: urls.slice(),
+            cloudPageUrls: urls,
+            ocrText: item.ocrText || '',
+            cloudSynced: true,
+            emailSent: true
+          });
+          existing.add(String(item.id));
+          added++;
+        });
+        saveState();
+        renderAll();
+        showToast(added ? `Restored ${added} record(s)` : 'No new records in code');
+      } catch (_) {
+        showToast('Could not parse recovery code');
+      }
+    });
 
     if (cloudUserEmail) {
       initCloudAccountSession(cloudUserEmail);
