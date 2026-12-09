@@ -1,0 +1,90 @@
+{
+  "v124": [
+    "Merged with SmartScan Pro: new Files tab with private cloud storage (upload, search, folders, preview, download, share link, rename, move, delete) and a built-in document scanner that saves straight to your cloud files. One sign-in for everything."
+  ],
+  "v123": [
+    "Football: schedule shows only the next three months of matches (past games removed). Missing team logos are now filled in for every match and in the standings."
+  ],
+  "v122": [
+    "Football: each league now shows its own logo. Schedule lists the last two weeks (with final scores) and the next three months of fixtures, with a 'Jump to upcoming' button."
+  ],
+  "v121": [
+    "Football: matches are listed by day (Ethiopian date) with team logos and the kickoff time in the middle, for the next two weeks."
+  ],
+  "v120": [
+    "Football: new match cards (teams with logos, date and kickoff time) for the next two weeks. Dec 8 holiday is now Multinational Ethiopia Day (የኅብረ-ብሔራዊት ኢትዮጵያ ቀን)."
+  ],
+  "v119": [
+    "Holiday on Dec 8 renamed to የኅብረ-ብሔራዊት ኢትዮጵያ ቀን."
+  ],
+  "v118": [
+    "Football: kickoff times now show for every match. Sources are merged so a match missing its time or logo gets it from another source; added the Bundesliga open API and league-time-zone conversion for GitHub data."
+  ],
+  "v117": [
+    "Football schedule now shows only live and upcoming matches (soonest first), no finished games."
+  ],
+  "v116": [
+    "Football: every league now shows the last week and the next 3 weeks of matches (at least two weeks ahead)."
+  ],
+  "v115": [
+    "Football: each match shows the kickoff time on top with the weekday and date underneath (e.g. 3:30 PM / Fri ጥር 2)."
+  ],
+  "v114": [
+    "Football: every match now shows its kickoff time (local time), plus weekday and date. Shows Time TBA when the source has no time."
+  ],
+  "v113": [
+    "Football fixed for the Ethiopian Premier League (and all leagues): uses TheSportsDB free key, no more ESPN error for Ethiopia. Every match now shows its weekday and date with the kickoff time."
+  ],
+  "v112": [
+    "Football: removed the optional server box. Schedule now loads straight from free public sources (ESPN and TheSportsDB) with latest and upcoming matches and kickoff times in your local time."
+  ],
+  "v111": [
+    "Football now loads fast and stays stable: shows saved data instantly, races several sources (your own server, ESPN, TheSportsDB, GitHub open data) and falls back automatically.",
+    "Optional football server setting (Events > Football) for the most reliable data."
+  ],
+  "v110": [
+    "Football schedule more reliable: tries ESPN, backup routes and TheSportsDB; shows last/next matches during breaks and a clear error reason if it cannot load."
+  ],
+  "v109": [
+    "Football rebuilt: Schedule and Standings with team logos, live scores and match times for the Ethiopian Premier League, English Premier League, Champions League, Bundesliga, La Liga and Serie A."
+  ],
+  "v108": [
+    "Dropdown lists in Events (months, reminder, repeat, weather city) now use the static white glass style."
+  ],
+  "v107": [
+    "New static white glass date picker (Ethiopian or Gregorian) replaces the dark phone calendar popup."
+  ],
+  "v106": [
+    "Holidays tab now shows the full Ethiopian year as holiday cards (with year switcher); tap one to see it on the calendar.",
+    "Added Nations, Nationalities and Peoples' Day and Martyrs' Day; Islamic holiday dates now match official Ethiopian dates.",
+    "Holiday days are highlighted in red on the calendar."
+  ],
+  "v105": [
+    "Events screens now use the static white glass look.",
+    "News is refreshed each time you open it and has Latest, Economy, USA Economy (incl. Federal Reserve) and Crypto sections."
+  ],
+  "v104": [
+    "Events tabs now wrap so News and Football are always visible; holiday and event dots on the calendar are larger."
+  ],
+  "v103": [
+    "Events now has Calendar (Ethiopian/Gregorian), Converter, Agenda, Holidays, Weather, News and Football tabs.",
+    "Add Event now supports all-day, start/end time, reminder, repeat, place and description."
+  ],
+  "v102": [
+    "Automatically clears pasted SMS and scanned receipt text after saving or closing so old text never stays in the box."
+  ],
+  "v101": [
+    "Fixed false duplicate warnings on distinct Telebirr and bank receipts to the same merchant (e.g., different transaction numbers like DKJ7E17MSF vs DKJ1E1XCKL)."
+  ],
+  "v100": [
+    "Updated Supabase project URL and publishable key."
+  ],
+  "v99": [
+    "Stopped duplicate SMS recording for CBE and dual-SIM bank alerts.",
+    "Tap any recorded transaction in Records, Budget, or Search to view full details (Account, Type, Category, Note, Dates, Reference ID, and Original SMS)."
+  ],
+  "v98": [
+    "Fixed 'undefined' date label shown before account and note on Budget expense and income cards.",
+    "Added automatic date and field recovery for legacy and cloud-synced records."
+  ]
+}

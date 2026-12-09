@@ -1,32 +1,25 @@
 {
-  "name": "CloudVault — Lossless Cloud Storage & Edge Scanner",
-  "short_name": "CloudVault",
-  "start_url": "./index.html",
+  "name": "Bookkeeping Ledger — Records, Scanner & Cloud Files",
+  "short_name": "Bookkeeping",
+  "description": "Multi-user bookkeeping ledger with SMS capture, Ethiopian calendar, SmartScan document scanner and private cloud file storage.",
   "id": "./",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#141619",
-  "theme_color": "#141619",
-  "description": "CloudVault combines edge-detecting document scanning, OCR, PDF/Word/Print export, and 100% original lossless file storage with email & cloud phone-loss recovery.",
+  "background_color": "#0d2142",
+  "theme_color": "#183e8a",
+  "categories": ["finance", "productivity", "utilities"],
   "icons": [
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
-  ]
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Add expense", "short_name": "Expense", "url": "./index.html?action=new", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Cloud files", "short_name": "Files", "url": "./index.html#files", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ],
+  "share_target": { "action": "./index.html", "method": "GET", "params": { "title": "title", "text": "text", "url": "url" } },
+  "protocol_handlers": [{ "protocol": "web+galmee", "url": "./index.html?entry=%s" }],
+  "file_handlers": [{ "action": "./index.html", "accept": { "text/csv": [".csv"], "text/plain": [".txt"] } }]
 }
