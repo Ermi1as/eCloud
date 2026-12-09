@@ -1,7 +1,7 @@
 {
-  "name": "Bookkeeping Ledger — Records, Scanner & Cloud Files",
-  "short_name": "Bookkeeping",
-  "description": "Multi-user bookkeeping ledger with SMS capture, Ethiopian calendar, SmartScan document scanner and private cloud file storage.",
+  "name": "Cloud Vault — Private Files & Scanner",
+  "short_name": "Cloud Vault",
+  "description": "Private per-user cloud file storage with a built-in document scanner.",
   "id": "./",
   "start_url": "./index.html",
   "scope": "./",
@@ -9,17 +9,14 @@
   "orientation": "portrait",
   "background_color": "#0d2142",
   "theme_color": "#183e8a",
-  "categories": ["finance", "productivity", "utilities"],
+  "categories": ["productivity", "utilities"],
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Add expense", "short_name": "Expense", "url": "./index.html?action=new", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
-    { "name": "Cloud files", "short_name": "Files", "url": "./index.html#files", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
-  ],
-  "share_target": { "action": "./index.html", "method": "GET", "params": { "title": "title", "text": "text", "url": "url" } },
-  "protocol_handlers": [{ "protocol": "web+galmee", "url": "./index.html?entry=%s" }],
-  "file_handlers": [{ "action": "./index.html", "accept": { "text/csv": [".csv"], "text/plain": [".txt"] } }]
+    { "name": "Upload files", "short_name": "Upload", "url": "./index.html?action=upload", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Scan document", "short_name": "Scan", "url": "./index.html?action=scan", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
 }

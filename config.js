@@ -1,0 +1,22 @@
+/* Cloud Vault configuration — same Supabase project and EmailJS account as the original app,
+ * so existing accounts, passwords and files keep working. */
+window.VAULT_CFG = {
+  supabase: {
+    url: 'https://ountphcktxobbfqnstcz.supabase.co',
+    anonKey: 'sb_publishable_k0JCz8wlSESE40uqhoy5TA_b_U0Ro6X',
+    usersTable: 'galmee_user_data'
+  },
+  emailjs: {
+    serviceId: 'service_44bl0ou',
+    templateId: 'template_okbudhx',
+    publicKey: 'N6MGaCfwC5sZuPc7x',
+    privateKey: 'FPOwSdssLbQBvJOozl7as'
+  },
+  vault: {
+    bucket: 'galmee_files',
+    table: 'galmee_files',
+    quotaBytes: 1024 * 1024 * 1024,
+    maxFileBytes: 50 * 1024 * 1024
+  },
+  appName: 'Cloud Vault'
+};
