@@ -2,8 +2,8 @@
  * so existing accounts, passwords and files keep working. */
 window.VAULT_CFG = {
   supabase: {
-    url: 'https://ountphcktxobbfqnstcz.supabase.co',
-    anonKey: 'sb_publishable_k0JCz8wlSESE40uqhoy5TA_b_U0Ro6X',
+    url: 'https://uhskcvofnxrqzouhbepj.supabase.co',
+    anonKey: 'sb_publishable_TBVvLJlFeJKoScE7L74Qfg_RSGu_nOn',
     usersTable: 'galmee_user_data'
   },
   emailjs: {
