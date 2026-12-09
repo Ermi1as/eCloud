@@ -109,7 +109,7 @@
     Vault.onShow();
     if (readLock()) { locked = false; lockNow(); }
     const p = new URLSearchParams(location.search), act = p.get('action');
-    if (act) { history.replaceState(null, '', location.pathname); setTimeout(() => { if (locked) return; if (act === 'scan') Vault.openScanner(); else if (act === 'upload') Vault.pickFiles(); }, 400); }
+    if (act) { history.replaceState(null, '', location.pathname); setTimeout(() => { if (locked) return; if (act === 'scan') Scan.open(); else if (act === 'upload') Vault.pickFiles(); }, 400); }
   }
   function showAuth() {
     document.documentElement.classList.remove('has-session'); document.body.classList.remove('in-app');

@@ -452,8 +452,8 @@
 
   function fabMenu() {
     const a = (k, i, l) => `<button class="ui-act" data-a="${k}">${ic(i, 20)}${l}</button>`;
-    const sh = sheet(`<h3>Add to vault</h3>${a('pick', 'upload', 'Upload files')}${a('cam', 'camera', 'Take photo')}${a('scan', 'scan', 'Scan document')}${a('folder', 'folderPlus', 'New folder')}`);
-    sh.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', () => { closeSheet(); ({ pick: () => $('vtFile').click(), cam: () => $('vtCam').click(), scan: openScanner, folder: newFolder })[b.dataset.a](); }));
+    const sh = sheet(`<h3>Add to vault</h3>${a('pick', 'upload', 'Upload files')}${a('cam', 'camera', 'Take photo')}${a('scan', 'scan', 'Scan document')}${a('adv', 'scan', 'Advanced scanner (OCR &amp; tools)')}${a('folder', 'folderPlus', 'New folder')}`);
+    sh.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', () => { closeSheet(); ({ pick: () => $('vtFile').click(), cam: () => $('vtCam').click(), scan: () => (window.Scan ? Scan.open() : openScanner()), adv: openScanner, folder: newFolder })[b.dataset.a](); }));
   }
 
   // ---------- viewer ----------
