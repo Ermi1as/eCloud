@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#12326b" />
+  <meta name="theme-color" content="#f5f7f4" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>SmartScan Pro — Edge-Detecting Document Scanner &amp; PDF Studio</title>
@@ -1115,6 +1115,19 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--liqui
 .topbar{background:rgba(255,255,255,.08);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .bottom-nav,.sel-top,.sel-bottom{background:rgba(6,20,58,.68);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
 .ss-sheet{background:rgba(18,48,104,.92)}
+/* ---------- white liquid ---------- */
+:root{--liquid:radial-gradient(60% 34% at 0% 0%,rgba(167,243,208,.55),transparent 70%),radial-gradient(52% 30% at 100% 28%,rgba(255,255,255,.95),transparent 70%),radial-gradient(60% 32% at 0% 70%,rgba(253,230,200,.55),transparent 70%),radial-gradient(60% 30% at 100% 100%,rgba(153,246,228,.40),transparent 70%),linear-gradient(160deg,#ffffff,#f4f6f3 50%,#ebefec);--bg-dark:#f5f7f4;--bg-frame:#f5f7f4;--surface-1:rgba(255,255,255,.68);--surface-2:rgba(255,255,255,.84);--surface-3:rgba(18,60,48,.11);--border:rgba(18,60,48,.15);--text:#13221e;--muted:#52655f;--emerald:#0f766e;--emerald-soft:rgba(15,118,110,.13);--shine:inset 0 1px 0 #fff,0 8px 22px rgba(30,60,50,.10);color-scheme:light}
+body{color:var(--text);box-shadow:0 0 44px rgba(30,60,50,.14)}
+.topbar,.vt-sbar{background:rgba(255,255,255,.6)}
+.bottom-nav,.vt-selbar,.sel-top,.sel-bottom{background:rgba(255,255,255,.76);border-color:var(--border)}
+.ui-sheet,.ss-sheet,.modal-sheet{background:rgba(255,255,255,.94);color:var(--text)}
+.ui-modal{background:rgba(25,45,38,.28)}
+.lock-overlay,.all-features-overlay{background:var(--liquid)}
+.af-icon-box,.af-close-btn,.ss-sheet-x{background:var(--surface-3);color:var(--text)}
+.all-features-overlay *{border-color:var(--border)!important}
+.tool-lbl,.sec-head h3,.doc-title,.page-badge,.doc-pill-btn,.tool-cat-title,.me-stat-lbl,.menu-left,.cam-top-btn,.cam-top-btn.active,.cam-hd-badge,.cam-sb-btn,.cam-mode-item,.cam-ctrl-tile,.af-header h2,.af-sec-title,.af-tile,.af-lbl,.cam-id-desc,.studio-back-btn,.studio-title-input,.filter-chip span,.st-tool-btn,.btn-dark,.field input, .field textarea,.about-card p,.about-card ul,.lock-title,.pin-msg,.pin-pad button,.pt-sec,.pt-tile,.pt-t,.id-type,.id-slot-label,.id-mini-btn,.rv-icon-btn,.rv-title-input,.rv-tag-pill,.rv-add-card,.rv-act-btn,.doc-dot-btn:active,.more-circle-btn,.more-circle-ico,.more-sec-lbl,.more-tile,.more-delete-btn,.re-close-btn,.re-share-btn,.re-pager-pill,.re-mini-chip,.re-tool-item,.ce-pager-pill,.ce-tool-btn,.ce-bar-icon,.ce-bar-title,.ss-ed-x,.ss-ed-title,.ss-ed-sliders,.ss-prog-steps li.active,.ss-defect-x,.pgv-top .pgv-back,.pgv-title,.pgv-act,#selClose,#selCount,.sel-act,.ss-sheet-head h3,.ss-sheet-row,.ss-sheet-row svg{color:var(--text)}
+.cam-overlay,.studio-overlay,.record-viewer-overlay,.rec-editor-overlay,.crop-editor-overlay,.ss-ed,.ss-prog,.pgv,.pk,.ai,.slow,.ss-onfile,.doc-busy,.ss-defect-bar,.toast{--bg-dark:#141619;--surface-1:#1e2126;--surface-2:#272b32;--surface-3:#323741;--border:#2e333c;--text:#f3f4f6;--muted:#9ca3af;--emerald:#14b8a6;--emerald-soft:rgba(20,184,166,.16);color:var(--text);color-scheme:dark}
+
 </style>
   <script>
     // Heavy export / OCR libraries load after the scanner is on screen.
@@ -1414,7 +1427,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--liqui
       </div>
       <div class="cam-fallback-box" id="camFallbackBox">
         <div style="font-size:2.4rem;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" /><circle cx="12" cy="13" r="3" /></svg></div>
-        <div style="font-size:0.95rem;font-weight:800;color:#fff;">Camera Preview Ready</div>
+        <div style="font-size:0.95rem;font-weight:800;color:var(--text);">Camera Preview Ready</div>
         <div style="font-size:0.78rem;color:#9ca3af;line-height:1.45;">Allow camera permission in your browser, or tap the button below to launch your phone camera / pick a photo.</div>
         <button type="button" class="btn-emerald" id="camSystemFallbackBtn">Open System Camera</button>
       </div>
@@ -3346,7 +3359,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--liqui
           <div class="folder-left">
             <div class="folder-badge"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></svg></div>
             <div>
-              <div style="font-size:0.9rem;font-weight:700;color:#fff;">${escapeHtml(f.name)}</div>
+              <div style="font-size:0.9rem;font-weight:700;color:var(--text);">${escapeHtml(f.name)}</div>
               <div style="font-size:0.72rem;color:var(--muted);">${n} file${n === 1 ? '' : 's'}</div>
             </div>
           </div>
@@ -4439,7 +4452,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--liqui
         <div class="more-doc-header">
           <img src="${thumb}" alt="" />
           <div style="flex:1;min-width:0;">
-            <div style="font-size:0.94rem;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(doc.title)} <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></svg></div>
+            <div style="font-size:0.94rem;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(doc.title)} <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></svg></div>
             <button type="button" class="rv-tag-pill" id="moreTagsBtn" style="margin-top:6px;">Tags +</button>
           </div>
         </div>
