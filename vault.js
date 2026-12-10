@@ -532,6 +532,21 @@
   function saveSync() { try { localStorage.setItem(syncKey(), JSON.stringify(syncMap)); } catch (_) {} }
   function autoScanOn() { try { return localStorage.getItem(autoKey()) !== '0'; } catch (_) { return true; } }
   function setAutoScan(on) { try { localStorage.setItem(autoKey(), on ? '1' : '0'); } catch (_) {} refreshPending(); renderBanner(); if (on) syncScans(); }
+  function scanStoreGet() { try { const s = JSON.parse(localStorage.getItem(scanStoreKey())); return s && typeof s === 'object' ? Object.assign({ docs: [] }, s) : { docs: [] }; } catch (_) { return { docs: [] }; } }
+  function scanStoreSet(o) { try { localStorage.setItem(scanStoreKey(), JSON.stringify(o)); return true; } catch (_) { return false; } }
+  const setCalls = new Map();
+  // asks the SmartScan screen to change a setting / clear scans live; resolves false if it did not answer
+  async function scannerCall(payload) {
+    try { await prewarmScanner(); } catch (_) { return false; }
+    const fr = $('vtScanFrame'); if (!fr) return false;
+    if (!fr._ready) await new Promise((r) => { fr.addEventListener('load', r, { once: true }); setTimeout(r, 6000); });
+    if (!fr._ready) return false;
+    const id = newId();
+    return new Promise((res) => {
+      setCalls.set(id, res); setTimeout(() => { if (setCalls.delete(id)) res(false); }, 5000);
+      try { fr.contentWindow.postMessage(Object.assign({ type: 'cv:settings', id }, payload), location.origin); } catch (_) { setCalls.delete(id); res(false); }
+    });
+  }
   function scanDocs() { if (!st.uk) return []; try { const s = JSON.parse(localStorage.getItem(scanStoreKey())); return s && Array.isArray(s.docs) ? s.docs : []; } catch (_) { return []; } }
   const syncable = (d) => d && d.id && !/^tmp_/.test(d.id) && !d.locked && Array.isArray(d.pages) && d.pages.length > 0;
   const inQueue = (id) => st.uploads.some((x) => x.meta && x.meta.docId === id);
@@ -641,7 +656,8 @@
       const res = await enqueue(d.files.map((f) => ({ file: new File([f.blob], f.name, { type: f.mime || 'application/pdf' }), meta: { source: 'scan', folder: 'Scans', pages: f.pages || null, docId: f.docId || null } })));
       try { fr.contentWindow.postMessage({ type: 'cv:result', id: d.id, ok: res.ok, failed: res.failed }, location.origin); } catch (_) {}
       const sv = $('vtScanSaved'); if (sv && res.ok) { sv.innerHTML = ic('check', 14) + ' Saved to Scans'; clearTimeout(sv._t); sv._t = setTimeout(() => { sv.textContent = ''; }, 6000); }
-    } else if (d.type === 'cv:changed') { refreshPending(); syncScans(); }
+    } else if (d.type === 'cv:changed') { refreshPending(); syncScans(); if (window.Settings) Settings.refresh(); }
+    else if (d.type === 'cv:settings-done') { const r = setCalls.get(d.id); if (r) { setCalls.delete(d.id); r(true); } }
     else if (d.type === 'cv:close') closeScanner();
   });
 
@@ -661,7 +677,7 @@
           case 'select': st.selMode ? exitSel() : enterSel(); break;
           case 'refresh': loadList(); break;
           case 'syncscans': syncScans(true); break;
-          case 'scanset': openScanner('me'); break;
+          case 'scanset': window.Settings ? Settings.open() : openScanner('me'); break;
           case 'fab': fabMenu(); break;
           case 'pick': $('vtFile').click(); break;
           case 'newfolder': newFolder(); break;
@@ -707,7 +723,7 @@
   // ---------- public API ----------
   function mount(el) { root = el; loadPrefs(); bindRoot(); bindGlobal(); }
   function onShow() { ensureUser().then(() => { renderAll(); if (!st.loading && (!st.lastLoad || Date.now() - st.lastLoad > 30000)) loadList(true); }).catch(() => renderAll()); }
-  function reset() { closeSheet(); layers.length = 0; hideViewer(); const so = $('vtScanner'); if (so) so.classList.remove('open'); document.body.classList.remove('no-scroll'); const fr = $('vtScanFrame'); if (fr) { fr.removeAttribute('src'); delete fr.dataset.u; } st.email = ''; st.uk = ''; st.items = []; st.loaded = false; st.lastLoad = 0; st.sel.clear(); st.selMode = false; st.uploads = []; st.urlCache.clear(); syncMap = {}; syncUk = ''; pendCount = 0; thumbCache.clear(); if (root) root.innerHTML = ''; }
+  function reset() { closeSheet(); layers.length = 0; if (window.Settings) Settings.hide(); hideViewer(); const so = $('vtScanner'); if (so) so.classList.remove('open'); document.body.classList.remove('no-scroll'); const fr = $('vtScanFrame'); if (fr) { fr.removeAttribute('src'); delete fr.dataset.u; } st.email = ''; st.uk = ''; st.items = []; st.loaded = false; st.lastLoad = 0; st.sel.clear(); st.selMode = false; st.uploads = []; st.urlCache.clear(); syncMap = {}; syncUk = ''; pendCount = 0; thumbCache.clear(); if (root) root.innerHTML = ''; }
 
-  window.Vault = { mount, onShow, reset, openScanner, uploadFiles, autoScan: autoScanOn, setAutoScan, syncScans, refresh: () => loadList(), pickFiles: () => { const f = $('vtFile'); if (f) f.click(); } };
+  window.Vault = { mount, onShow, reset, openScanner, scanStoreGet, scanStoreSet, scannerCall, userKey: ensureUser, layerOpen, layerClose, usage: () => ({ used: st.items.reduce((s, i) => s + (Number(i.size_bytes) || 0), 0), quota: QUOTA }), uploadFiles, autoScan: autoScanOn, setAutoScan, syncScans, refresh: () => loadList(), pickFiles: () => { const f = $('vtFile'); if (f) f.click(); } };
 })();

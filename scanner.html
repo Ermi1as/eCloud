@@ -8015,6 +8015,18 @@ html{font-size:118%}
       if (e.origin !== location.origin || e.source !== window.parent) return;
       const d = e.data || {};
       if (d.type === 'cv:result' && cvPending.has(d.id)) { cvPending.get(d.id)(d); cvPending.delete(d.id); }
+      else if (d.type === 'cv:settings') {
+        (async () => {
+          if (d.filter) state.defaultFilter = d.filter;
+          if (d.pageSize) state.pageSize = d.pageSize;
+          if (d.clearAll) {
+            for (const x of state.docs) for (const k of ssOrigKeys(x)) { try { await OrigStore.del(k); } catch (_) {} }
+            state.docs = []; state.selectedIds = [];
+          }
+          saveState(); renderAll();
+          try { window.parent.postMessage({ type: 'cv:settings-done', id: d.id }, location.origin); } catch (_) {}
+        })();
+      }
       else if (d.type === 'cv:tab') {
         const meOpen = document.getElementById('tab-me').classList.contains('active');
         if (d.tab === 'me') { document.documentElement.classList.add('cv-set'); switchTab('me'); if (typeof refreshSettingsLabels === 'function') refreshSettingsLabels(); }

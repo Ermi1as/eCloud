@@ -74,6 +74,21 @@
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; });
   window.addEventListener('appinstalled', () => { deferred = null; });
 
+  // ---------- actions used by the Settings screen ----------
+  function pinMenu() {
+    const lock = readLock();
+    if (!lock) { setPin(); return; }
+    const a = (k, i, l, c) => `<button class="ui-act ${c || ''}" data-a="${k}">${ic(i, 18)}${l}</button>`;
+    const sh = sheet(`<h3>PIN Lock</h3><p class="ui-p">PIN lock is on. The vault asks for your PIN after you have been away for a while.</p>${a('chg', 'key', 'Change PIN')}${a('lock', 'lock', 'Lock now')}${a('off', 'x', 'Turn off PIN lock', 'danger')}`);
+    const acts = { chg: () => setPin(), lock: () => { Settings.close(); setTimeout(lockNow, 120); }, off: () => removePin() };
+    sh.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', () => { closeSheet(); Promise.resolve(acts[b.dataset.a]()).then(() => Settings.refresh()); }));
+  }
+  window.AppActions = {
+    pinOn: () => !!readLock(), pinMenu,
+    canInstall: () => !!deferred,
+    install: async () => { if (deferred) { deferred.prompt(); try { await deferred.userChoice; } catch (_) {} deferred = null; Settings.refresh(); } }
+  };
+
   // ---------- account menu ----------
   function accountMenu() {
     const lock = readLock();
@@ -88,7 +103,7 @@
       ${a('out', 'logout', 'Sign out', 'danger')}`);
     const acts = {
       pin: () => setPin(), pinoff: () => removePin(), locknow: () => lockNow(), pw: () => changePw(),
-      scanset: () => Vault.openScanner('me'),
+      scanset: () => Settings.open(),
       autoscan: () => { const on = !Vault.autoScan(); Vault.setAutoScan(on); toast(on ? 'Scans will be saved to your cloud list automatically' : 'Auto-save of scans is off'); },
       lockauto: () => { const opts = [0, 60, 300, 900, -1]; const c = readLock(); setAuto(opts[(opts.indexOf(c.auto) + 1) % opts.length]); setTimeout(accountMenu, 0); },
       install: async () => { if (deferred) { deferred.prompt(); try { await deferred.userChoice; } catch (_) {} deferred = null; } },

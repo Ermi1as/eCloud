@@ -1,6 +1,6 @@
 // Cloud Vault service worker. Keep the number in CACHE_NAME equal to the app-build meta tag in index.html.
 const CACHE_NAME = 'vault-v131';
-const ASSETS = ['./', './index.html', './app.css', './config.js', './ui.js', './auth.js', './vault.js', './scan.js', './app.js', './scanner.html', './ai-config.js', './manifest.json', './icon-192.png', './icon-512.png'];
+const ASSETS = ['./', './index.html', './app.css', './config.js', './ui.js', './auth.js', './vault.js', './scan.js', './settings.js', './app.js', './scanner.html', './ai-config.js', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
