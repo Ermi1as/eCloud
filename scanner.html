@@ -7011,7 +7011,74 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--liqui
       return out;
     }
 
+    // White-sheet detector: finds the whole paper (not a table or photo printed on it)
+    // and returns a quad that encloses all of it, so no field is cut off.
+    function ssPaperQuad(img) {
+      const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+      const k = Math.min(1, 420 / Math.max(iw, ih)), W = Math.max(48, Math.round(iw * k)), H = Math.max(48, Math.round(ih * k)), N = W * H;
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const x = c.getContext('2d'); x.drawImage(img, 0, 0, W, H);
+      const d = x.getImageData(0, 0, W, H).data, v = new Uint8Array(N), hist = new Float64Array(256);
+      for (let i = 0; i < N; i++) { // bright and colourless = paper
+        const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2];
+        v[i] = Math.max(0, Math.min(255, Math.round(0.299 * r + 0.587 * g + 0.114 * b - 0.6 * (Math.max(r, g, b) - Math.min(r, g, b))))); hist[v[i]]++;
+      }
+      let sum = 0; for (let t = 0; t < 256; t++) sum += t * hist[t];
+      let wb = 0, sb = 0, top = 0, otsu = 127, gap = 0;
+      for (let t = 0; t < 256; t++) {
+        wb += hist[t]; sb += t * hist[t]; if (!wb || wb === N) continue;
+        const m1 = sb / wb, m2 = (sum - sb) / (N - wb), s = wb * (N - wb) * (m1 - m2) * (m1 - m2);
+        if (s > top) { top = s; otsu = t; gap = m2 - m1; }
+      }
+      if (gap < 30) return null; // no clear paper / background contrast
+      const morph = (m, grow) => { const o = new Uint8Array(N); for (let y = 0; y < H; y++) for (let px = 0; px < W; px++) {
+        let on = grow ? 0 : 1;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = px + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; if (!!m[yy * W + xx] === grow) on = grow ? 1 : 0; }
+        o[y * W + px] = on; } return o; };
+      for (const thr of [otsu, otsu - gap * 0.18]) {
+        let m = new Uint8Array(N); for (let i = 0; i < N; i++) m[i] = v[i] > thr ? 1 : 0;
+        m = morph(morph(m, false), true); // cut thin bridges to the background
+        const seen = new Uint8Array(N); let best = null;
+        for (let s0 = 0; s0 < N; s0++) {
+          if (!m[s0] || seen[s0]) continue;
+          const comp = [s0]; seen[s0] = 1;
+          for (let h = 0; h < comp.length; h++) { const i = comp[h], px = i % W;
+            for (const j of [px ? i - 1 : -1, px < W - 1 ? i + 1 : -1, i - W, i + W]) if (j >= 0 && j < N && m[j] && !seen[j]) { seen[j] = 1; comp.push(j); } }
+          if (!best || comp.length > best.length) best = comp;
+        }
+        if (!best || best.length < N * 0.12) continue;
+        const lo = new Array(H), hi = new Array(H), pts = [];
+        for (const i of best) { const px = i % W, y = (i / W) | 0; if (lo[y] === undefined || px < lo[y]) lo[y] = px; if (hi[y] === undefined || px > hi[y]) hi[y] = px; }
+        for (let y = 0; y < H; y++) if (lo[y] !== undefined) pts.push([lo[y], y], [hi[y] + 1, y], [lo[y], y + 1], [hi[y] + 1, y + 1]);
+        pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+        const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+        const half = (list) => { const h = []; for (const p of list) { while (h.length >= 2 && cr(h[h.length - 2], h[h.length - 1], p) <= 0) h.pop(); h.push(p); } h.pop(); return h; };
+        const poly = half(pts).concat(half(pts.slice().reverse()));
+        const hullArea = Math.abs(poly.reduce((s, p, i) => { const q = poly[(i + 1) % poly.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+        // reduce to 4 sides by extending neighbours outward (never cuts into the page)
+        while (poly.length > 4) {
+          let bi = -1, bp = null, ba = Infinity; const n = poly.length;
+          for (let i = 0; i < n; i++) {
+            const a = poly[(i - 1 + n) % n], b = poly[i], e = poly[(i + 1) % n], f = poly[(i + 2) % n];
+            const ux = b[0] - a[0], uy = b[1] - a[1], wx = e[0] - f[0], wy = e[1] - f[1], den = ux * wy - uy * wx;
+            if (Math.abs(den) < 1e-9) continue;
+            const t = ((f[0] - a[0]) * wy - (f[1] - a[1]) * wx) / den; if (t < 1) continue;
+            const p = [a[0] + ux * t, a[1] + uy * t], add = Math.abs(cr(b, p, e)) / 2;
+            if (add < ba) { ba = add; bi = i; bp = p; }
+          }
+          if (bi < 0) break;
+          poly[bi] = bp; poly.splice((bi + 1) % n, 1);
+        }
+        if (poly.length !== 4 || hullArea / ssQuadArea(poly) < 0.88 || best.length / hullArea < 0.7 || hullArea > N * 0.93) continue; // near-full frame = background merged in
+        const q = ssOrderQuad(poly), cx = (q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4, cy = (q[0][1] + q[1][1] + q[2][1] + q[3][1]) / 4;
+        const cl = (n) => Math.min(1, Math.max(0, n));
+        return q.map((p) => ({ x: cl((cx + (p[0] - cx) * 1.012) / W), y: cl((cy + (p[1] - cy) * 1.012) / H) }));
+      }
+      return null;
+    }
+
     function detectDocumentCorners(img, extra) {
+      try { const sheet = ssPaperQuad(img); if (sheet) return sheet; } catch (e) { console.error(e); }
       let base = null;
       try { base = detectDocumentCornersBase(img); } catch (_) {}
       const isDefault = (c) => !c || (Math.abs(c[0].x - 0.08) < 1e-3 && Math.abs(c[0].y - 0.08) < 1e-3 && Math.abs(c[2].x - 0.92) < 1e-3);
@@ -8427,5 +8494,20 @@ document.getElementById('tab-tools').addEventListener('click', (e) => {
   }, true);
 })();
 </script>
+<style>
+/* ---------- dark liquid: SmartScan (last block, so it wins) ---------- */
+.cam-overlay,.studio-overlay,.record-viewer-overlay,.rec-editor-overlay,.crop-editor-overlay,.ss-ed,.pk,.ai,.lock-overlay,.all-features-overlay{background:var(--liquid)!important}
+.cam-top-bar,.cam-bottom-deck,.studio-topbar,.studio-bottom-bar,.studio-canvas-stage,.rv-topbar,.rv-bottom-bar,.re-bottom-dock,.ce-bottom-dock,.pk-bar button,.pk-bar select{background:transparent!important}
+.tools-hero{background:linear-gradient(135deg,rgba(16,185,129,.28),rgba(139,92,246,.24))!important;color:var(--text)!important;border:1px solid var(--border);box-shadow:var(--shine)}
+.tools-hero p{color:var(--muted)!important}
+#tab-tools .tools-hero+*{background:var(--surface-1)!important;border-radius:14px}
+.ss-sheet,.modal-sheet,.ss-prog-card{background:rgba(25,34,42,.92)!important}
+.sel-top,.sel-bottom{background:rgba(12,20,24,.8)!important}
+.ai button,.pk-cell,.ss-ed-tools button,.ss-res-list,.ss-cmp-btn,.ss-cmp-count{background-color:var(--surface-2)!important}
+.pk-bar .pk-go{background:#10b981!important}
+/* seamless: no captions or banner titles */
+.cam-mode-hint,.tools-hero{display:none!important}
+.cam-overlay:has(.cam-mode-item.active[data-cmode="scan"]) .btn-make-it-now{display:none!important}
+</style>
 </body>
 </html>

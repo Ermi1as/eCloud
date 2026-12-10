@@ -236,3 +236,5 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--liqui
 .ui-sheet,.ss-sheet,.modal-sheet{background:rgba(25,34,42,.88);color:var(--text);box-shadow:var(--shine)}
 .vt-usage,.vt-list.list .vt-item,.vt-list.grid .vt-item,.auth-card,.st-group{border-radius:22px}
 .vt-fab,.ui-btn:not(.alt):not(.ghost):not(.danger){box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 28px rgba(16,185,129,.38)}
+#vtScanTitle{visibility:hidden}
+.vt-sbar{border-bottom:0;background:transparent}
