@@ -15,7 +15,7 @@ window.VAULT_CFG = {
   vault: {
     bucket: 'galmee_files',
     table: 'galmee_files',
-    quotaBytes: 1024 * 1024 * 1024,
+    quotaBytes: 5 * 1024 * 1024 * 1024,   // 5 GB
     maxFileBytes: 50 * 1024 * 1024
   },
   appName: 'Cloud Vault'

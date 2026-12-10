@@ -450,6 +450,7 @@
   }
 
   function fabMenu() {
+    prewarmScanner();
     const a = (k, i, l) => `<button class="ui-act" data-a="${k}">${ic(i, 20)}${l}</button>`;
     const sh = sheet(`<h3>Add to vault</h3>${a('pick', 'upload', 'Upload files')}${a('cam', 'camera', 'Take photo')}${a('adv', 'scan', 'Scan document (SmartScan)')}${a('scan', 'camera', 'Quick scan')}${a('folder', 'folderPlus', 'New folder')}`);
     sh.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', () => { closeSheet(); ({ pick: () => $('vtFile').click(), cam: () => $('vtCam').click(), scan: () => (window.Scan ? Scan.open() : openScanner()), adv: openScanner, folder: newFolder })[b.dataset.a](); }));
@@ -472,9 +473,11 @@
       ov.addEventListener('touchend', (e) => { const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5 && !ov.querySelector('img.zoom')) nav(dx < 0 ? 1 : -1); }, { passive: true });
       document.addEventListener('keydown', (e) => { if (!$('vtViewer') || !$('vtViewer').classList.contains('open') || $('uiModal')) return; if (e.key === 'Escape') closeViewer(); else if (e.key === 'ArrowLeft') nav(-1); else if (e.key === 'ArrowRight') nav(1); });
     }
+    if (!ov.classList.contains('open')) layerOpen('viewer', hideViewer);
     ov.classList.add('open'); document.body.classList.add('no-scroll'); viewerRender();
   }
-  function closeViewer() { const ov = $('vtViewer'); if (ov) { ov.classList.remove('open'); const b = $('vtVBody'); if (b) b.innerHTML = ''; } document.body.classList.remove('no-scroll'); vw.tok++; }
+  function closeViewer() { layerClose('viewer'); }
+  function hideViewer() { const ov = $('vtViewer'); if (ov) { ov.classList.remove('open'); const b = $('vtVBody'); if (b) b.innerHTML = ''; } document.body.classList.remove('no-scroll'); vw.tok++; }
   function nav(d) { const n = vw.i + d; if (n < 0 || n >= vw.list.length) return; vw.i = n; viewerRender(); }
   function vAct(v) {
     const it = vw.list[vw.i]; if (!it) return;
@@ -503,20 +506,39 @@
     } catch (e) { if (tok === vw.tok) body.innerHTML = '<div class="vt-vmsg">' + esc(e.message) + '</div>'; }
   }
 
-  // ---------- SmartScan bridge ----------
-  async function openScanner() {
-    let uk; try { uk = await ensureUser(); } catch (e) { toast(e.message); return; }
-    let ov = $('vtScanner');
-    if (!ov) {
-      ov = document.createElement('div'); ov.id = 'vtScanner'; ov.className = 'vt-scanner';
-      ov.innerHTML = '<div class="vt-sbar"><span>SmartScan</span><button id="vtScanClose">Done</button></div><iframe id="vtScanFrame" title="SmartScan" allow="camera; clipboard-write; fullscreen"></iframe>';
-      document.body.appendChild(ov); $('vtScanClose').addEventListener('click', closeScanner);
-    }
-    const fr = $('vtScanFrame'), want = './scanner.html?embed=1&u=' + encodeURIComponent(uk);
-    if (!fr.getAttribute('src') || fr.dataset.u !== uk) { fr.dataset.u = uk; fr.setAttribute('src', want); }
-    ov.classList.add('open');
+  // ---------- back-button layers ----------
+  const layers = [];
+  function layerOpen(name, fn) { layers.push({ name, fn }); try { history.pushState({ vt: name }, ''); } catch (_) {} }
+  function layerClose(name) {
+    const top = layers[layers.length - 1];
+    if (top && top.name === name) { try { history.back(); } catch (_) { layers.pop(); top.fn(); } return; }
+    const i = layers.findIndex((l) => l.name === name); if (i >= 0) { const l = layers.splice(i, 1)[0]; l.fn(); }
   }
-  function closeScanner() { const ov = $('vtScanner'); if (ov) ov.classList.remove('open'); if (st.loaded) loadList(true); }
+  window.addEventListener('popstate', () => { const l = layers.pop(); if (l) l.fn(); });
+
+  // ---------- SmartScan bridge ----------
+  function buildScanner() {
+    let ov = $('vtScanner'); if (ov) return ov;
+    ov = document.createElement('div'); ov.id = 'vtScanner'; ov.className = 'vt-scanner';
+    ov.innerHTML = '<div class="vt-sbar"><button class="vt-sback" id="vtScanClose" aria-label="Back to Cloud Vault">' + ic('left', 20) + '<span>Cloud Vault</span></button><b>SmartScan</b><span class="vt-ssaved" id="vtScanSaved"></span></div><div class="vt-sload" id="vtScanLoad"><i></i><span>Loading scanner…</span></div><iframe id="vtScanFrame" title="SmartScan" allow="camera; clipboard-write; fullscreen"></iframe>';
+    document.body.appendChild(ov);
+    $('vtScanClose').addEventListener('click', closeScanner);
+    $('vtScanFrame').addEventListener('load', () => { const l = $('vtScanLoad'); if (l) l.classList.add('done'); });
+    return ov;
+  }
+  async function prewarmScanner() {
+    let uk; try { uk = await ensureUser(); } catch (_) { return; }
+    buildScanner(); const fr = $('vtScanFrame');
+    if (!fr.getAttribute('src') || fr.dataset.u !== uk) { const l = $('vtScanLoad'); if (l) l.classList.remove('done'); fr.dataset.u = uk; fr.setAttribute('src', './scanner.html?embed=1&u=' + encodeURIComponent(uk)); }
+  }
+  async function openScanner() {
+    await prewarmScanner(); const ov = $('vtScanner'); if (!ov) return;
+    if (!ov.classList.contains('open')) layerOpen('scanner', hideScanner);
+    const sv = $('vtScanSaved'); if (sv) sv.textContent = '';
+    ov.classList.add('open'); document.body.classList.add('no-scroll');
+  }
+  function closeScanner() { layerClose('scanner'); }
+  function hideScanner() { const ov = $('vtScanner'); if (ov) ov.classList.remove('open'); document.body.classList.remove('no-scroll'); if (st.loaded) loadList(true); }
   window.addEventListener('message', async (e) => {
     if (e.origin !== location.origin) return;
     const fr = $('vtScanFrame'); if (!fr || e.source !== fr.contentWindow) return;
@@ -524,6 +546,7 @@
     if (d.type === 'cv:upload' && Array.isArray(d.files)) {
       const res = await enqueue(d.files.map((f) => ({ file: new File([f.blob], f.name, { type: f.mime || 'application/pdf' }), meta: { source: 'scan', folder: 'Scans', pages: f.pages || null } })));
       try { fr.contentWindow.postMessage({ type: 'cv:result', id: d.id, ok: res.ok, failed: res.failed }, location.origin); } catch (_) {}
+      const sv = $('vtScanSaved'); if (sv && res.ok) { sv.innerHTML = ic('check', 14) + ' Saved to Scans'; clearTimeout(sv._t); sv._t = setTimeout(() => { sv.textContent = ''; }, 6000); }
     } else if (d.type === 'cv:close') closeScanner();
   });
 
@@ -587,7 +610,7 @@
   // ---------- public API ----------
   function mount(el) { root = el; loadPrefs(); bindRoot(); bindGlobal(); }
   function onShow() { ensureUser().then(() => { renderAll(); if (!st.loading && (!st.lastLoad || Date.now() - st.lastLoad > 30000)) loadList(true); }).catch(() => renderAll()); }
-  function reset() { closeSheet(); closeViewer(); closeScanner(); const fr = $('vtScanFrame'); if (fr) { fr.removeAttribute('src'); delete fr.dataset.u; } st.email = ''; st.uk = ''; st.items = []; st.loaded = false; st.lastLoad = 0; st.sel.clear(); st.selMode = false; st.uploads = []; st.urlCache.clear(); if (root) root.innerHTML = ''; }
+  function reset() { closeSheet(); layers.length = 0; hideViewer(); const so = $('vtScanner'); if (so) so.classList.remove('open'); document.body.classList.remove('no-scroll'); const fr = $('vtScanFrame'); if (fr) { fr.removeAttribute('src'); delete fr.dataset.u; } st.email = ''; st.uk = ''; st.items = []; st.loaded = false; st.lastLoad = 0; st.sel.clear(); st.selMode = false; st.uploads = []; st.urlCache.clear(); if (root) root.innerHTML = ''; }
 
   window.Vault = { mount, onShow, reset, openScanner, uploadFiles, refresh: () => loadList(), pickFiles: () => { const f = $('vtFile'); if (f) f.click(); } };
 })();

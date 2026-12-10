@@ -150,8 +150,15 @@ html.has-session #auth{display:none!important}
 
 /* embedded SmartScan + drop + lock */
 .vt-scanner{position:fixed;inset:0;max-width:var(--phone-max);margin:0 auto;z-index:250;background:var(--bg-dark);display:none;flex-direction:column}.vt-scanner.open{display:flex}
-.vt-sbar{display:flex;align-items:center;justify-content:space-between;padding:calc(8px + var(--safe-t)) 12px 8px;font-weight:800;background:var(--bg-dark);border-bottom:1px solid var(--border)}
-.vt-sbar button{background:var(--grad);color:#fff;border:none;border-radius:10px;padding:8px 18px;font-weight:800}
+.vt-sbar{display:flex;align-items:center;gap:10px;padding:calc(8px + var(--safe-t)) 10px 8px;font-weight:800;background:var(--bg-dark);border-bottom:1px solid var(--border)}
+.vt-sbar b{flex:1;text-align:center;font-size:.95rem}
+.vt-sback{display:flex;align-items:center;gap:4px;background:var(--surface-2);border:1px solid var(--border);color:#fff;border-radius:11px;padding:8px 12px 8px 8px;font-weight:800;font-size:.82rem}
+.vt-sback svg{color:var(--emerald)}
+.vt-ssaved{min-width:96px;text-align:right;color:var(--emerald);font-size:.74rem;font-weight:800;display:flex;justify-content:flex-end;align-items:center;gap:4px}
+.vt-sload{position:absolute;left:0;right:0;top:calc(57px + var(--safe-t));bottom:0;background:var(--bg-dark);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--muted);font-size:.85rem;z-index:2;transition:opacity .25s}
+.vt-sload.done{opacity:0;pointer-events:none}
+.vt-sload i{width:34px;height:34px;border-radius:50%;border:3px solid var(--surface-3);border-top-color:var(--emerald);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .vt-scanner iframe{flex:1;width:100%;border:0;background:var(--bg-dark)}
 .vt-drop{position:fixed;inset:0;z-index:500;background:rgba(13,148,136,.88);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:1.15rem;border:4px dashed #fff;pointer-events:none}.vt-drop.on{display:flex}
 .lock{position:fixed;inset:0;max-width:var(--phone-max);margin:0 auto;z-index:700;background:radial-gradient(120% 70% at 50% 0%,rgba(20,184,166,.2),transparent 60%),var(--bg-dark);display:none;align-items:center;justify-content:center;padding:20px}.lock.on{display:flex}
