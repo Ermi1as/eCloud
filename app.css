@@ -63,7 +63,7 @@ html.has-session #auth{display:none!important}
 /* ---------- app shell ---------- */
 .app{min-height:100dvh;flex-direction:column}
 .topbar{position:sticky;top:0;z-index:30;background:var(--bg-dark);padding:calc(10px + var(--safe-t)) 14px 8px;display:flex;align-items:center;gap:10px}
-.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:1.02rem}.brand img{border-radius:9px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:1.02rem}.brand img{border-radius:9px}.brand-ic{flex:0 0 32px;display:block}
 .spacer{flex:1}
 .top-icon-btn{width:38px;height:38px;border-radius:11px;border:none;background:var(--surface-2);color:var(--emerald);display:grid;place-items:center;flex-shrink:0}
 .avatar{width:38px;height:38px;border-radius:50%;border:none;background:var(--grad);color:#fff;font-weight:800;flex-shrink:0}

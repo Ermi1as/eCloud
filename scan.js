@@ -3,7 +3,7 @@
  * PROCESS: auto edge/document detection -> draggable corner crop -> perspective correction (homography)
  *          -> filters (Original / Enhanced / Gray / Black & White with shadow removal) -> rotate / reorder.
  * OUTPUT : multi-page PDF (JPEG pages, written by hand) or individual JPG images, uploaded to the vault "Scans" folder.
- * API    : Scan.open()  ·  Scan.processFile(file) -> Promise<HTMLCanvasElement>  ·  Scan.makePdf(canvases) -> Promise<Blob>
+ * API    : Scan.open()  ·  Scan.processFile(file) -> Promise<HTMLCanvasElement>  ·  Scan.makePdf(canvases | [{width,height,jpeg:Uint8Array}]) -> Promise<Blob>
  */
 (function () {
   'use strict';
@@ -176,7 +176,7 @@
     obj(1, [s('<< /Type /Catalog /Pages 2 0 R >>')]);
     obj(2, [s('<< /Type /Pages /Count ' + N + ' /Kids [' + ids.map((i) => i + ' 0 R').join(' ') + '] >>')]);
     for (let i = 0; i < N; i++) {
-      const c = canvases[i], bytes = new Uint8Array(await (await toJpeg(c, 0.88)).arrayBuffer());
+      const c = canvases[i], bytes = c.jpeg || new Uint8Array(await (await toJpeg(c, 0.88)).arrayBuffer());
       const sc = 842 / Math.max(c.width, c.height), pw = +(c.width * sc).toFixed(2), ph = +(c.height * sc).toFixed(2), pid = ids[i], cid = pid + 1, iid = pid + 2;
       const content = 'q ' + pw + ' 0 0 ' + ph + ' 0 0 cm /Im0 Do Q';
       obj(pid, [s('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pw + ' ' + ph + '] /Resources << /XObject << /Im0 ' + iid + ' 0 R >> >> /Contents ' + cid + ' 0 R >>')]);

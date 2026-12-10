@@ -1957,6 +1957,14 @@ html{font-size:118%}
       } catch (_) {
         showToast('Local storage full — export older documents to PDF');
       }
+      cvNotifyChanged();
+    }
+    // Inside Cloud Vault: tell the host app that scanned documents changed so it can list them in the cloud list.
+    let cvChangedT = 0;
+    function cvNotifyChanged() {
+      if (!EMBED || window.parent === window) return;
+      clearTimeout(cvChangedT);
+      cvChangedT = setTimeout(() => { try { window.parent.postMessage({ type: 'cv:changed' }, location.origin); } catch (_) {} }, 700);
     }
 
     function showToast(msg) {
@@ -8004,7 +8012,7 @@ html{font-size:118%}
     async function ssSendToCloud(docs) {
       let files;
       try {
-        files = docs.map((d) => ({ name: `${safeName(d.title)}.pdf`, blob: makePdf(d.pages).output('blob'), mime: 'application/pdf', pages: (d.pages || []).length }));
+        files = docs.map((d) => ({ name: `${safeName(d.title)}.pdf`, blob: makePdf(d.pages).output('blob'), mime: 'application/pdf', pages: (d.pages || []).length, docId: d.id }));
       } catch (_) { showToast('PDF engine loading — check connection'); return; }
       const id = 'cv_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
       showToast(`Saving ${files.length} file${files.length === 1 ? '' : 's'} to Cloud Files…`);

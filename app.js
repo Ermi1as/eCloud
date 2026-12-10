@@ -81,11 +81,13 @@
     const sh = sheet(`<div class="acct"><div class="avatar big">${esc((Auth.name() || '?').charAt(0).toUpperCase())}</div><div><b>${esc(Auth.name())}</b><div class="ui-p" style="margin:0">${esc(Auth.email())}</div></div></div>
       ${a('pin', 'lock', lock ? 'Change PIN' : 'Set PIN lock')}
       ${lock ? a('lockauto', 'clock', 'Auto-lock: ' + (lock.auto < 0 ? 'Never' : lock.auto === 0 ? 'Immediately' : lock.auto >= 60 ? lock.auto / 60 + ' min' : lock.auto + ' s')) + a('locknow', 'lock', 'Lock now') + a('pinoff', 'x', 'Remove PIN lock') : ''}
+      ${a('autoscan', 'cloud', 'Auto-save scans to cloud: ' + (Vault.autoScan() ? 'On' : 'Off'))}
       ${a('pw', 'key', 'Change password')}
       ${deferred ? a('install', 'install', 'Install app') : ''}
       ${a('out', 'logout', 'Sign out', 'danger')}`);
     const acts = {
       pin: () => setPin(), pinoff: () => removePin(), locknow: () => lockNow(), pw: () => changePw(),
+      autoscan: () => { const on = !Vault.autoScan(); Vault.setAutoScan(on); toast(on ? 'Scans will be saved to your cloud list automatically' : 'Auto-save of scans is off'); },
       lockauto: () => { const opts = [0, 60, 300, 900, -1]; const c = readLock(); setAuto(opts[(opts.indexOf(c.auto) + 1) % opts.length]); setTimeout(accountMenu, 0); },
       install: async () => { if (deferred) { deferred.prompt(); try { await deferred.userChoice; } catch (_) {} deferred = null; } },
       out: async () => { if (await confirmBox('Sign out?', 'Your files stay safe in the cloud.', 'Sign out', true)) Auth.signOut(); }

@@ -19,6 +19,9 @@
   };
   let root = null, running = 0, suppressClick = false;
   const reserved = new Set();
+  // SmartScan -> cloud list sync state
+  let syncMap = {}, syncUk = '', syncing = false, syncAgain = false, pendCount = 0;
+  const thumbCache = new Map();
 
   // ---------- http ----------
   const base = () => String(SB.url || '').replace(/\/+$/, '');
@@ -57,7 +60,7 @@
     if (email !== st.email) {
       st.email = email; st.uk = (await sha256Hex('galmee-files:' + email)).slice(0, 40);
       st.items = []; st.loaded = false; st.view = 'files'; st.folder = 'All'; st.q = ''; st.sel.clear(); st.selMode = false; st.urlCache.clear(); st.uploads = [];
-      loadFolders();
+      loadFolders(); loadSync(); thumbCache.clear();
       const c = cacheLoad(); if (c) { st.items = c; st.loaded = true; st.offline = true; }
     }
     return st.uk;
@@ -95,7 +98,7 @@
     try {
       const r = await rest(TABLE + '?user_key=eq.' + encodeURIComponent(st.uk) + '&select=*&order=created_at.desc&limit=5000');
       st.items = await r.json(); st.loaded = true; st.offline = false; st.error = ''; st.lastLoad = Date.now(); cacheSave();
-      purgeOldTrash();
+      purgeOldTrash(); setTimeout(() => syncScans(), 0);
     } catch (e) {
       st.offline = isNet(e);
       if (!st.items.length) st.error = st.offline ? 'You appear to be offline. Files will load when you reconnect.' : ((e && e.message) || 'Could not load files');
@@ -145,7 +148,7 @@
       try { await rest(TABLE, { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(row) }); }
       catch (e) { fetch(base() + '/storage/v1/object/' + BUCKET, { method: 'DELETE', headers: hdr({ 'Content-Type': 'application/json' }), body: JSON.stringify({ prefixes: [path] }) }).catch(() => {}); throw e; }
       row.created_at = new Date().toISOString(); row.starred = false; row.trashed_at = null;
-      if (u.uk === st.uk) { st.items.unshift(row); cacheSave(); }
+      if (u.uk === st.uk) { st.items.unshift(row); cacheSave(); if (meta.docId) { syncMap[meta.docId] = { cid: id }; saveSync(); refreshPending(); } }
       return row;
     } finally { reserved.delete(rkey); }
   }
@@ -279,7 +282,9 @@
 
   function renderBanner() {
     const el = $('vtBanner'); if (!el) return;
-    el.innerHTML = st.offline && st.items.length ? `<div class="vt-note warn">Offline — showing your last saved list. <button data-act="refresh">Retry</button></div>` : '';
+    let h = st.offline && st.items.length ? `<div class="vt-note warn">Offline — showing your last saved list. <button data-act="refresh">Retry</button></div>` : '';
+    if (pendCount > 0 && !autoScanOn()) h += `<div class="vt-note">${pendCount} SmartScan document${pendCount === 1 ? ' is' : 's are'} not in your cloud list yet. <button data-act="syncscans">Upload now</button></div>`;
+    el.innerHTML = h;
   }
 
   function renderChips() {
@@ -316,7 +321,7 @@
 
   function itemHtml(it) {
     const k = kind(it), sel = st.sel.has(it.id);
-    const thumb = `<div class="vt-thumb" data-thumb="${k === 'image' && it.size_bytes < 6e6 ? esc(it.id) : ''}" style="background-color:${KC[k]}">${KL[k]}</div>`;
+    const thumb = `<div class="vt-thumb" data-thumb="${k === 'image' && it.size_bytes < 6e6 ? esc(it.id) : ''}" data-scanthumb="${k === 'pdf' && it.source === 'scan' ? esc(it.id) : ''}" style="background-color:${KC[k]}">${KL[k]}</div>`;
     const sub = st.layout === 'grid' ? fmtSize(it.size_bytes) : `${fmtSize(it.size_bytes)} · ${fmtDate(it.created_at)} · ${esc(it.folder)}${it.pages ? ' · ' + it.pages + ' pg' : ''}`;
     return `<div class="vt-item ${sel ? 'sel' : ''}" data-id="${esc(it.id)}">${st.selMode ? `<span class="vt-chk ${sel ? 'on' : ''}">${sel ? ic('check', 14) : ''}</span>` : ''}${thumb}<div class="vt-info"><div class="vt-name">${esc(it.name)}${it.starred ? `<span class="vt-star">${ic('star', 12)}</span>` : ''}</div><div class="vt-sub">${sub}</div></div>${st.selMode ? '' : `<button class="vt-more" data-menu="${esc(it.id)}" aria-label="More">${ic('more', 20)}</button>`}</div>`;
   }
@@ -336,6 +341,7 @@
   }
 
   function lazyThumbs(el) {
+    localThumbs(el.querySelectorAll('[data-scanthumb]:not([data-scanthumb=""])'));
     const els = el.querySelectorAll('[data-thumb]:not([data-thumb=""])'); if (!els.length) return;
     const load = async (t) => { const it = byId(t.dataset.thumb); if (!it) return; try { const u = await signedUrl(it); t.style.backgroundImage = 'url("' + u + '")'; t.textContent = ''; t.classList.add('img'); } catch (_) {} };
     if (!('IntersectionObserver' in window)) { els.forEach(load); return; }
@@ -452,7 +458,7 @@
   function fabMenu() {
     prewarmScanner();
     const a = (k, i, l) => `<button class="ui-act" data-a="${k}">${ic(i, 20)}${l}</button>`;
-    const sh = sheet(`<h3>Add to vault</h3>${a('pick', 'upload', 'Upload files')}${a('cam', 'camera', 'Take photo')}${a('adv', 'scan', 'Scan document (SmartScan)')}${a('scan', 'camera', 'Quick scan')}${a('folder', 'folderPlus', 'New folder')}`);
+    const sh = sheet(`<h3>Add to vault</h3>${a('adv', 'scan', 'Scan document (SmartScan)')}${a('pick', 'upload', 'Upload files')}${a('cam', 'camera', 'Take photo')}${a('scan', 'camera', 'Quick scan')}${a('folder', 'folderPlus', 'New folder')}`);
     sh.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', () => { closeSheet(); ({ pick: () => $('vtFile').click(), cam: () => $('vtCam').click(), scan: () => (window.Scan ? Scan.open() : openScanner()), adv: openScanner, folder: newFolder })[b.dataset.a](); }));
   }
 
@@ -516,6 +522,85 @@
   }
   window.addEventListener('popstate', () => { const l = layers.pop(); if (l) l.fn(); });
 
+  // ---------- SmartScan -> Cloud list sync ----------
+  // SmartScan keeps its documents on this device (localStorage, one store per account). Every unlocked document is
+  // turned into a PDF and uploaded to the "Scans" folder so it shows up in the cloud list like any other file.
+  const scanStoreKey = () => 'smartscan_pro_v2_' + st.uk;
+  const syncKey = () => 'vault_scansync_' + st.uk;
+  const autoKey = () => 'vault_autoscan_' + st.uk;
+  function loadSync() { try { syncMap = JSON.parse(localStorage.getItem(syncKey())) || {}; } catch (_) { syncMap = {}; } syncUk = st.uk; }
+  function saveSync() { try { localStorage.setItem(syncKey(), JSON.stringify(syncMap)); } catch (_) {} }
+  function autoScanOn() { try { return localStorage.getItem(autoKey()) !== '0'; } catch (_) { return true; } }
+  function setAutoScan(on) { try { localStorage.setItem(autoKey(), on ? '1' : '0'); } catch (_) {} refreshPending(); renderBanner(); if (on) syncScans(); }
+  function scanDocs() { if (!st.uk) return []; try { const s = JSON.parse(localStorage.getItem(scanStoreKey())); return s && Array.isArray(s.docs) ? s.docs : []; } catch (_) { return []; } }
+  const syncable = (d) => d && d.id && !/^tmp_/.test(d.id) && !d.locked && Array.isArray(d.pages) && d.pages.length > 0;
+  const inQueue = (id) => st.uploads.some((x) => x.meta && x.meta.docId === id);
+  const pendingScans = () => { if (syncUk !== st.uk) loadSync(); return scanDocs().filter((d) => syncable(d) && !syncMap[d.id] && !inQueue(d.id)); };
+  function refreshPending() { try { pendCount = pendingScans().length; } catch (_) { pendCount = 0; } renderBanner(); }
+  const normName = (s) => String(s || '').toLowerCase().replace(/\.pdf$/, '').replace(/[^a-z0-9]+/g, '');
+  const cleanName = (s) => (String(s || 'Scan').replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Scan');
+  const loadImg = (u) => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('Could not read a scanned page')); im.src = u; });
+
+  async function pagesToPdf(pages) {
+    if (!window.Scan || !Scan.makePdf) throw new Error('PDF builder is not ready');
+    const items = [];
+    for (const u of pages) {
+      const im = await loadImg(u), w = im.naturalWidth, h = im.naturalHeight;
+      if (/^data:image\/jpe?g;base64,/i.test(u)) {
+        const bin = atob(u.slice(u.indexOf(',') + 1)), bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        items.push({ width: w, height: h, jpeg: bytes });
+      } else {
+        const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0); items.push(c);
+      }
+    }
+    return Scan.makePdf(items);
+  }
+
+  async function syncScans(force) {
+    if (!st.uk || !st.loaded || st.offline) return;
+    if (!force && !autoScanOn()) { refreshPending(); return; }
+    if (syncing) { syncAgain = true; return; }
+    syncing = true; const uk = st.uk;
+    try {
+      const todo = pendingScans();
+      for (const d of todo) {
+        if (uk !== st.uk) break;
+        // already in the cloud (saved earlier with "Save to Cloud Files")? just link it, don't upload twice
+        const dup = st.items.find((i) => i.source === 'scan' && i.pages === d.pages.length && normName(String(i.name)) === normName(d.title));
+        if (dup) { syncMap[d.id] = { cid: dup.id }; saveSync(); continue; }
+        try {
+          const blob = await pagesToPdf(d.pages), title = cleanName(d.title);
+          const res = await enqueue([{ file: new File([blob], title + '.pdf', { type: 'application/pdf' }), meta: { source: 'scan', folder: 'Scans', pages: d.pages.length, docId: d.id } }]);
+          if (res.ok) toast('“' + title + '” added to your cloud list');
+        } catch (e) { toast((e && e.message) || 'Could not save a scan to the cloud'); }
+      }
+    } finally {
+      syncing = false; refreshPending(); renderAll();
+      if (syncAgain) { syncAgain = false; syncScans(); }
+    }
+  }
+
+  // first page of a synced scan as the list thumbnail
+  async function smallThumb(u) {
+    const im = await loadImg(u), k = Math.min(1, 140 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.7);
+  }
+  async function localThumbs(els) {
+    if (!els || !els.length) return;
+    const rev = {}; Object.keys(syncMap).forEach((k) => { const m = syncMap[k]; if (m && m.cid) rev[m.cid] = k; });
+    const paint = (t, u) => { if (t.isConnected) { t.style.backgroundImage = 'url("' + u + '")'; t.textContent = ''; t.classList.add('img'); } };
+    const miss = [];
+    els.forEach((t) => { const did = rev[t.dataset.scanthumb]; if (!did) return; const u = thumbCache.get(did); if (u) paint(t, u); else miss.push([t, did]); });
+    if (!miss.length) return;
+    const docs = scanDocs();
+    for (const [t, did] of miss) {
+      const d = docs.find((x) => x.id === did); if (!d || !d.pages || !d.pages[0]) continue;
+      try { let u = thumbCache.get(did); if (!u) { u = await smallThumb(d.pages[0]); thumbCache.set(did, u); } paint(t, u); } catch (_) {}
+    }
+  }
+
   // ---------- SmartScan bridge ----------
   function buildScanner() {
     let ov = $('vtScanner'); if (ov) return ov;
@@ -538,16 +623,17 @@
     ov.classList.add('open'); document.body.classList.add('no-scroll');
   }
   function closeScanner() { layerClose('scanner'); }
-  function hideScanner() { const ov = $('vtScanner'); if (ov) ov.classList.remove('open'); document.body.classList.remove('no-scroll'); if (st.loaded) loadList(true); }
+  function hideScanner() { const ov = $('vtScanner'); if (ov) ov.classList.remove('open'); document.body.classList.remove('no-scroll'); refreshPending(); if (st.loaded) loadList(true); }
   window.addEventListener('message', async (e) => {
     if (e.origin !== location.origin) return;
     const fr = $('vtScanFrame'); if (!fr || e.source !== fr.contentWindow) return;
     const d = e.data || {};
     if (d.type === 'cv:upload' && Array.isArray(d.files)) {
-      const res = await enqueue(d.files.map((f) => ({ file: new File([f.blob], f.name, { type: f.mime || 'application/pdf' }), meta: { source: 'scan', folder: 'Scans', pages: f.pages || null } })));
+      const res = await enqueue(d.files.map((f) => ({ file: new File([f.blob], f.name, { type: f.mime || 'application/pdf' }), meta: { source: 'scan', folder: 'Scans', pages: f.pages || null, docId: f.docId || null } })));
       try { fr.contentWindow.postMessage({ type: 'cv:result', id: d.id, ok: res.ok, failed: res.failed }, location.origin); } catch (_) {}
       const sv = $('vtScanSaved'); if (sv && res.ok) { sv.innerHTML = ic('check', 14) + ' Saved to Scans'; clearTimeout(sv._t); sv._t = setTimeout(() => { sv.textContent = ''; }, 6000); }
-    } else if (d.type === 'cv:close') closeScanner();
+    } else if (d.type === 'cv:changed') { refreshPending(); syncScans(); }
+    else if (d.type === 'cv:close') closeScanner();
   });
 
   // ---------- events ----------
@@ -565,12 +651,13 @@
           case 'layout': st.layout = st.layout === 'grid' ? 'list' : 'grid'; savePrefs(); renderAll(); break;
           case 'select': st.selMode ? exitSel() : enterSel(); break;
           case 'refresh': loadList(); break;
+          case 'syncscans': syncScans(true); break;
           case 'fab': fabMenu(); break;
           case 'pick': $('vtFile').click(); break;
           case 'newfolder': newFolder(); break;
           case 'folderopts': folderOptions(); break;
           case 'emptytrash': foreverItems(trashed()); break;
-          case 'cancelup': { const u = st.uploads.find((x) => x.id === uid); if (u) { u.cancelled = true; if (u.state === 'up' && u.abort) u.abort(); else { u.state = 'err'; finishBatch(u, false); dismissUpload(uid); } } break; }
+          case 'cancelup': { const u = st.uploads.find((x) => x.id === uid); if (u) { u.cancelled = true; if (u.meta && u.meta.docId) { syncMap[u.meta.docId] = { skip: 1 }; saveSync(); refreshPending(); } if (u.state === 'up' && u.abort) u.abort(); else { u.state = 'err'; finishBatch(u, false); dismissUpload(uid); } } break; }
           case 'retry': { const u = st.uploads.find((x) => x.id === uid); if (u) { u.state = 'queue'; u.err = ''; u.p = 0; u.cancelled = false; renderUploads(); pump(); } break; }
           case 'dismiss': dismissUpload(uid); break;
           case 'selexit': exitSel(); break;
@@ -610,7 +697,7 @@
   // ---------- public API ----------
   function mount(el) { root = el; loadPrefs(); bindRoot(); bindGlobal(); }
   function onShow() { ensureUser().then(() => { renderAll(); if (!st.loading && (!st.lastLoad || Date.now() - st.lastLoad > 30000)) loadList(true); }).catch(() => renderAll()); }
-  function reset() { closeSheet(); layers.length = 0; hideViewer(); const so = $('vtScanner'); if (so) so.classList.remove('open'); document.body.classList.remove('no-scroll'); const fr = $('vtScanFrame'); if (fr) { fr.removeAttribute('src'); delete fr.dataset.u; } st.email = ''; st.uk = ''; st.items = []; st.loaded = false; st.lastLoad = 0; st.sel.clear(); st.selMode = false; st.uploads = []; st.urlCache.clear(); if (root) root.innerHTML = ''; }
+  function reset() { closeSheet(); layers.length = 0; hideViewer(); const so = $('vtScanner'); if (so) so.classList.remove('open'); document.body.classList.remove('no-scroll'); const fr = $('vtScanFrame'); if (fr) { fr.removeAttribute('src'); delete fr.dataset.u; } st.email = ''; st.uk = ''; st.items = []; st.loaded = false; st.lastLoad = 0; st.sel.clear(); st.selMode = false; st.uploads = []; st.urlCache.clear(); syncMap = {}; syncUk = ''; pendCount = 0; thumbCache.clear(); if (root) root.innerHTML = ''; }
 
-  window.Vault = { mount, onShow, reset, openScanner, uploadFiles, refresh: () => loadList(), pickFiles: () => { const f = $('vtFile'); if (f) f.click(); } };
+  window.Vault = { mount, onShow, reset, openScanner, uploadFiles, autoScan: autoScanOn, setAutoScan, syncScans, refresh: () => loadList(), pickFiles: () => { const f = $('vtFile'); if (f) f.click(); } };
 })();
