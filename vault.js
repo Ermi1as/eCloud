@@ -236,7 +236,7 @@
   function shell() {
     root.innerHTML = `
       <div class="vt-top">
-        <label class="vt-search">${ic('search', 18)}<input id="vtQ" type="search" placeholder="Search files" autocomplete="off" value="${esc(st.q)}"></label>
+        <label class="vt-search">${ic('search', 18)}<input id="vtQ" name="vault_file_search" type="search" placeholder="Search files" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore value="${esc(st.q)}"></label>
         <button class="vt-icon" data-act="layout" id="vtLayoutBtn" aria-label="Toggle layout"></button>
         <button class="vt-icon" data-act="select" id="vtSelBtn" aria-label="Select files">${ic('check', 18)}</button>
       </div>
@@ -265,8 +265,8 @@
   function renderAll() { if (!root) return; if (!$('vtList')) shell(); renderTabs(); renderUsage(); renderBanner(); renderChips(); renderUploads(); renderSortRow(); renderList(); renderSelBar(); const lb = $('vtLayoutBtn'); if (lb) lb.innerHTML = ic(st.layout === 'grid' ? 'list' : 'grid', 18); const sb = $('vtSelBtn'); if (sb) sb.classList.toggle('on', st.selMode); }
 
   function renderTabs() {
-    const tabs = [['files', 'Files', 'folder', 0], ['recent', 'Recent', 'clock', 0], ['starred', 'Starred', 'star', live().filter((i) => i.starred).length], ['trash', 'Trash', 'trash', trashed().length]];
-    $('vtTabs').innerHTML = tabs.map(([k, l, i, n]) => `<button class="nav-btn ${st.view === k ? 'active' : ''}" data-view="${k}" aria-label="${l}">${ic(i, 24)}<span>${l}</span>${n ? '<i>' + (n > 99 ? '99+' : n) + '</i>' : ''}</button>`).join('');
+    const tabs = [['files', 'Files', 'folder', 0], ['recent', 'Recent', 'clock', 0], ['scanset', 'Settings', 'settings', 0], ['starred', 'Starred', 'star', live().filter((i) => i.starred).length], ['trash', 'Trash', 'trash', trashed().length]];
+    $('vtTabs').innerHTML = tabs.map(([k, l, i, n]) => `<button class="nav-btn ${st.view === k ? 'active' : ''}" ${k === 'scanset' ? 'data-act="scanset"' : 'data-view="' + k + '"'} aria-label="${l}">${ic(i, 24)}<span>${l}</span>${n ? '<i>' + (n > 99 ? '99+' : n) + '</i>' : ''}</button>`).join('');
   }
 
   function renderUsage() {
@@ -661,6 +661,7 @@
           case 'select': st.selMode ? exitSel() : enterSel(); break;
           case 'refresh': loadList(); break;
           case 'syncscans': syncScans(true); break;
+          case 'scanset': openScanner('me'); break;
           case 'fab': fabMenu(); break;
           case 'pick': $('vtFile').click(); break;
           case 'newfolder': newFolder(); break;

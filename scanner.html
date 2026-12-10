@@ -1929,7 +1929,7 @@ html{font-size:118%}
       // Settings live in Cloud Vault now: hide SmartScan's own Settings tab / crown shortcut.
       document.documentElement.classList.add('embed');
       const es = document.createElement('style');
-      es.textContent = '.embed .nav-btn[data-tab="me"],.embed #proCrownTopBtn{display:none!important}.embed.cv-set .bottom-nav,.embed.cv-set .fab-cam{display:none!important}';
+      es.textContent = '.embed .bottom-nav{grid-template-columns:repeat(3,1fr)!important}.embed .nav-btn[data-tab="me"],.embed #proCrownTopBtn{display:none!important}.embed.cv-set .bottom-nav,.embed.cv-set .fab-cam{display:none!important}';
       document.head.appendChild(es);
     }
     const EMBED_U = (new URLSearchParams(location.search).get('u') || '').replace(/[^a-f0-9]/gi, '').slice(0, 64);

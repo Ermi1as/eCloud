@@ -119,7 +119,7 @@ html.has-session #auth{display:none!important}
 .vt-skel{height:74px;border-radius:16px;margin-bottom:10px;background:linear-gradient(90deg,var(--surface-1),var(--surface-2),var(--surface-1));background-size:200% 100%;animation:sh 1.2s infinite}
 @keyframes sh{to{background-position:-200% 0}}
 .vt-fab{position:fixed;bottom:calc(82px + var(--safe-b));right:calc(50% - min(240px,50vw) + 18px);z-index:45;width:58px;height:58px;border-radius:50%;border:none;background:var(--grad);color:#fff;box-shadow:0 8px 24px rgba(16,185,129,.42);display:grid;place-items:center}
-.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:var(--phone-max);z-index:40;background:#191c21;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 4px calc(8px + var(--safe-b))}
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:var(--phone-max);z-index:40;background:#191c21;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(8px + var(--safe-b))}
 .nav-btn{position:relative;border:none;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:50px;font-size:.7rem;font-weight:700}
 .nav-btn.active{color:var(--emerald)}
 .nav-btn i{position:absolute;top:2px;left:calc(50% + 8px);min-width:17px;height:17px;border-radius:9px;background:var(--surface-3);color:var(--text);font-style:normal;font-size:.62rem;display:grid;place-items:center;padding:0 4px}
