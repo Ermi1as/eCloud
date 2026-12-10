@@ -7,7 +7,7 @@
   'use strict';
   const { $, esc, ic, toast, sheet, closeSheet, confirmBox, promptBox, sha256Hex, fmtSize, fmtDate, fmtDateTime } = UI;
   const C = window.VAULT_CFG, SB = C.supabase;
-  const BUCKET = C.vault.bucket, TABLE = C.vault.table, QUOTA = C.vault.quotaBytes, MAX_FILE = C.vault.maxFileBytes;
+  const BUCKET = C.vault.bucket, TABLE = C.vault.table, QUOTA = 1024 ** 4, MAX_FILE = C.vault.maxFileBytes;
   const DEFAULT_FOLDERS = ['Uploads', 'Scans', 'Receipts', 'Documents'];
   const TRASH_DAYS = 30, CONCURRENCY = 2, SIGN_TTL = 3600;
   const TTLS = [['1 hour', 3600], ['1 day', 86400], ['7 days', 604800], ['30 days', 2592000]];
@@ -265,7 +265,7 @@
   function renderAll() { if (!root) return; if (!$('vtList')) shell(); renderTabs(); renderUsage(); renderBanner(); renderChips(); renderUploads(); renderSortRow(); renderList(); renderSelBar(); const lb = $('vtLayoutBtn'); if (lb) lb.innerHTML = ic(st.layout === 'grid' ? 'list' : 'grid', 18); const sb = $('vtSelBtn'); if (sb) sb.classList.toggle('on', st.selMode); }
 
   function renderTabs() {
-    const tabs = [['files', 'Files', 'folder', 0], ['recent', 'Recent', 'clock', 0], ['scanset', 'Settings', 'settings', 0], ['starred', 'Starred', 'star', live().filter((i) => i.starred).length], ['trash', 'Trash', 'trash', trashed().length]];
+    const tabs = [['files', 'Files', 'folder', 0], ['recent', 'Recent', 'clock', 0], ['starred', 'Starred', 'star', live().filter((i) => i.starred).length], ['trash', 'Trash', 'trash', trashed().length], ['scanset', 'Settings', 'settings', 0]];
     $('vtTabs').innerHTML = tabs.map(([k, l, i, n]) => `<button class="nav-btn ${st.view === k ? 'active' : ''}" ${k === 'scanset' ? 'data-act="scanset"' : 'data-view="' + k + '"'} aria-label="${l}">${ic(i, 24)}<span>${l}</span>${n ? '<i>' + (n > 99 ? '99+' : n) + '</i>' : ''}</button>`).join('');
   }
 
