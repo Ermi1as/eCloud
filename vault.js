@@ -90,7 +90,7 @@
 
   // ---------- data layer ----------
   async function loadList(silent) {
-    await ensureUser();
+    try { await ensureUser(); } catch (_) { return; }
     st.loading = true; if (!silent) st.error = ''; renderAll();
     try {
       const r = await rest(TABLE + '?user_key=eq.' + encodeURIComponent(st.uk) + '&select=*&order=created_at.desc&limit=5000');
@@ -236,9 +236,7 @@
         <label class="vt-search">${ic('search', 18)}<input id="vtQ" type="search" placeholder="Search files" autocomplete="off" value="${esc(st.q)}"></label>
         <button class="vt-icon" data-act="layout" id="vtLayoutBtn" aria-label="Toggle layout"></button>
         <button class="vt-icon" data-act="select" id="vtSelBtn" aria-label="Select files">${ic('check', 18)}</button>
-        <button class="vt-icon" data-act="refresh" aria-label="Refresh">${ic('refresh', 18)}</button>
       </div>
-      <div class="vt-tabs" id="vtTabs"></div>
       <div id="vtUsage"></div>
       <div id="vtBanner"></div>
       <div class="vt-chips" id="vtChips"></div>
@@ -246,6 +244,7 @@
       <div class="vt-sortrow" id="vtSortRow"></div>
       <div id="vtList"></div>
       <button class="vt-fab" data-act="fab" id="vtFab" aria-label="Add">${ic('plus', 26)}</button>
+      <nav class="bottom-nav" id="vtTabs"></nav>
       <div class="vt-selbar" id="vtSelBar"></div>
       <input type="file" id="vtFile" multiple hidden>
       <input type="file" id="vtCam" accept="image/*" capture="environment" hidden>`;
@@ -263,8 +262,8 @@
   function renderAll() { if (!root) return; if (!$('vtList')) shell(); renderTabs(); renderUsage(); renderBanner(); renderChips(); renderUploads(); renderSortRow(); renderList(); renderSelBar(); const lb = $('vtLayoutBtn'); if (lb) lb.innerHTML = ic(st.layout === 'grid' ? 'list' : 'grid', 18); const sb = $('vtSelBtn'); if (sb) sb.classList.toggle('on', st.selMode); }
 
   function renderTabs() {
-    const tabs = [['files', 'Files', live().length], ['recent', 'Recent', 0], ['starred', 'Starred', live().filter((i) => i.starred).length], ['trash', 'Trash', trashed().length]];
-    $('vtTabs').innerHTML = tabs.map(([k, l, n]) => `<button class="vt-tab ${st.view === k ? 'on' : ''}" data-view="${k}">${l}${n && k !== 'files' ? ' <i>' + n + '</i>' : ''}</button>`).join('');
+    const tabs = [['files', 'Files', 'folder', 0], ['recent', 'Recent', 'clock', 0], ['starred', 'Starred', 'star', live().filter((i) => i.starred).length], ['trash', 'Trash', 'trash', trashed().length]];
+    $('vtTabs').innerHTML = tabs.map(([k, l, i, n]) => `<button class="nav-btn ${st.view === k ? 'active' : ''}" data-view="${k}" aria-label="${l}">${ic(i, 24)}<span>${l}</span>${n ? '<i>' + (n > 99 ? '99+' : n) + '</i>' : ''}</button>`).join('');
   }
 
   function renderUsage() {
@@ -346,7 +345,7 @@
 
   function renderSelBar() {
     const el = $('vtSelBar'), fab = $('vtFab'); if (!el) return;
-    const on = st.selMode; el.classList.toggle('open', on); if (fab) fab.style.display = on ? 'none' : '';
+    const on = st.selMode; el.classList.toggle('open', on); if (fab) fab.style.display = on ? 'none' : ''; const nv = $('vtTabs'); if (nv) nv.style.display = on ? 'none' : '';
     if (!on) { el.innerHTML = ''; return; }
     const n = st.sel.size, tr = st.view === 'trash';
     const b = (a, i, l, c) => `<button class="${c || ''}" data-act="${a}" ${n ? '' : 'disabled'}>${ic(i, 20)}<span>${l}</span></button>`;
@@ -356,7 +355,7 @@
   // ---------- selection ----------
   function enterSel(id) { st.selMode = true; if (id) st.sel.add(id); renderAll(); }
   function exitSel() { st.selMode = false; st.sel.clear(); renderAll(); }
-  function toggleSel(id) { st.sel.has(id) ? st.sel.delete(id) : st.sel.add(id); if (!st.sel.size && false) exitSel(); else { renderList(); renderSelBar(); } }
+  function toggleSel(id) { if (st.sel.has(id)) st.sel.delete(id); else st.sel.add(id); renderList(); renderSelBar(); }
   const selItems = () => Array.from(st.sel).map(byId).filter(Boolean);
 
   // ---------- actions ----------

@@ -3,12 +3,6 @@
   'use strict';
   const { $, esc, ic, toast, sheet, closeSheet, confirmBox, promptBox, sha256Hex } = UI;
 
-  // ---------- theme ----------
-  const THEME_KEY = 'vault_theme';
-  function applyTheme(t) { document.documentElement.setAttribute('data-theme', t); const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = (t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) ? '#0b1220' : '#183e8a'; }
-  const getTheme = () => localStorage.getItem(THEME_KEY) || 'auto';
-  applyTheme(getTheme());
-
   // ---------- PIN lock (per account, local to this device) ----------
   const lockKey = () => 'vault_lock_' + Auth.email();
   const readLock = () => { try { return JSON.parse(localStorage.getItem(lockKey())); } catch (_) { return null; } };
@@ -24,7 +18,7 @@
     if (!o) { o = document.createElement('div'); o.id = 'lockScreen'; o.className = 'lock'; document.body.appendChild(o); }
     let pin = '';
     const draw = (msg) => {
-      o.innerHTML = `<div class="lock-box"><div class="lock-ic">${ic('lock', 30)}</div><h2>Vault locked</h2><p id="lockMsg">${msg || 'Enter your PIN'}</p><div class="lock-dots">${[0, 1, 2, 3, 4, 5].map((i) => `<i class="${i < pin.length ? 'on' : ''}"></i>`).join('')}</div><div class="lock-pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map((k) => `<button data-k="${k}" ${k === '' ? 'disabled style="visibility:hidden"' : ''}>${k}</button>`).join('')}</div><button class="lock-out" id="lockOut">Forgot PIN? Sign out</button></div>`;
+      o.innerHTML = `<div class="lock-box"><div class="lock-ic">${ic('lock', 30)}</div><h2>Vault locked</h2><p id="lockMsg">${msg || 'Enter your PIN'}</p><div class="lock-dots">${Array.from({ length: (readLock() || {}).len || 6 }, (_, i) => `<i class="${i < pin.length ? 'on' : ''}"></i>`).join('')}</div><div class="lock-pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map((k) => `<button data-k="${k}" ${k === '' ? 'disabled style="visibility:hidden"' : ''}>${k}</button>`).join('')}</div><button class="lock-out" id="lockOut">Forgot PIN? Sign out</button></div>`;
       o.querySelectorAll('[data-k]').forEach((b) => b.addEventListener('click', () => key(b.dataset.k)));
       $('lockOut').addEventListener('click', async () => { if (await confirmBox('Sign out?', 'You will need your email and password to sign back in.', 'Sign out', true)) { unlock(); Auth.signOut(); } });
     };
@@ -82,17 +76,15 @@
 
   // ---------- account menu ----------
   function accountMenu() {
-    const lock = readLock(), th = getTheme();
+    const lock = readLock();
     const a = (k, i, l, c) => `<button class="ui-act ${c || ''}" data-a="${k}">${ic(i, 18)}${l}</button>`;
     const sh = sheet(`<div class="acct"><div class="avatar big">${esc((Auth.name() || '?').charAt(0).toUpperCase())}</div><div><b>${esc(Auth.name())}</b><div class="ui-p" style="margin:0">${esc(Auth.email())}</div></div></div>
-      ${a('theme', 'moon', 'Theme: ' + ({ auto: 'Auto', light: 'Light', dark: 'Dark' })[th])}
       ${a('pin', 'lock', lock ? 'Change PIN' : 'Set PIN lock')}
       ${lock ? a('lockauto', 'clock', 'Auto-lock: ' + (lock.auto < 0 ? 'Never' : lock.auto === 0 ? 'Immediately' : lock.auto >= 60 ? lock.auto / 60 + ' min' : lock.auto + ' s')) + a('locknow', 'lock', 'Lock now') + a('pinoff', 'x', 'Remove PIN lock') : ''}
       ${a('pw', 'key', 'Change password')}
       ${deferred ? a('install', 'install', 'Install app') : ''}
       ${a('out', 'logout', 'Sign out', 'danger')}`);
     const acts = {
-      theme: () => { const n = ({ auto: 'light', light: 'dark', dark: 'auto' })[th]; localStorage.setItem(THEME_KEY, n); applyTheme(n); setTimeout(accountMenu, 0); },
       pin: () => setPin(), pinoff: () => removePin(), locknow: () => lockNow(), pw: () => changePw(),
       lockauto: () => { const opts = [0, 60, 300, 900, -1]; const c = readLock(); setAuto(opts[(opts.indexOf(c.auto) + 1) % opts.length]); setTimeout(accountMenu, 0); },
       install: async () => { if (deferred) { deferred.prompt(); try { await deferred.userChoice; } catch (_) {} deferred = null; } },
@@ -121,6 +113,7 @@
     Auth.onSignOut = showAuth;
     Auth.init(); Vault.mount($('vaultRoot'));
     $('avatarBtn').addEventListener('click', accountMenu);
+    $('syncBtn').addEventListener('click', () => Vault.refresh());
     $('lockBtn').addEventListener('click', () => { if (readLock()) lockNow(); else { toast('Set a PIN first'); setPin(); } });
     const net = () => { $('offlineBadge').style.display = navigator.onLine ? 'none' : 'block'; };
     window.addEventListener('online', net); window.addEventListener('offline', net); net();

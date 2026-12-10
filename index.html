@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="auto">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-build" content="v127">
-<meta name="theme-color" content="#183e8a">
+<meta name="app-build" content="v128">
+<meta name="theme-color" content="#141619">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,7 +13,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="app.css">
-<script>try{var t=localStorage.getItem('vault_theme')||'auto';document.documentElement.setAttribute('data-theme',t);if(localStorage.getItem('galmee_active_user_v5'))document.documentElement.classList.add('has-session');}catch(e){}</script>
+<script>try{if(localStorage.getItem('galmee_active_user_v5'))document.documentElement.classList.add('has-session');}catch(e){}</script>
 </head>
 <body>
 
@@ -77,11 +77,11 @@
 
 <!-- ============ VAULT ============ -->
 <div id="app" class="app" style="display:none">
-  <header class="app-head">
-    <img src="icon-192.png" alt="" width="34" height="34" class="app-logo">
-    <h1>Cloud Vault</h1>
+  <header class="topbar">
+    <div class="brand"><img src="icon-192.png" alt="" width="32" height="32"><span>Cloud Vault</span></div>
     <span class="spacer"></span>
-    <button class="vt-icon" id="lockBtn" aria-label="Lock vault"></button>
+    <button class="top-icon-btn" id="syncBtn" aria-label="Refresh"></button>
+    <button class="top-icon-btn" id="lockBtn" aria-label="Lock vault"></button>
     <button class="avatar" id="avatarBtn" aria-label="Account">?</button>
   </header>
   <div class="offline" id="offlineBadge" style="display:none">You are offline</div>
@@ -99,6 +99,7 @@
 <script>
   // static icons
   document.getElementById('lockBtn').innerHTML = UI.ic('lock', 18);
+  document.getElementById('syncBtn').innerHTML = UI.ic('refresh', 18);
   document.querySelectorAll('.eye').forEach(function (b) { b.innerHTML = UI.ic('eye', 20); });
 </script>
 </body>
