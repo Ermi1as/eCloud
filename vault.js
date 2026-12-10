@@ -459,7 +459,7 @@
     prewarmScanner();
     const a = (k, i, l) => `<button class="ui-act" data-a="${k}">${ic(i, 20)}${l}</button>`;
     const sh = sheet(`<h3>Add to vault</h3>${a('adv', 'scan', 'Scan document (SmartScan)')}${a('pick', 'upload', 'Upload files')}${a('cam', 'camera', 'Take photo')}${a('scan', 'camera', 'Quick scan')}${a('folder', 'folderPlus', 'New folder')}`);
-    sh.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', () => { closeSheet(); ({ pick: () => $('vtFile').click(), cam: () => $('vtCam').click(), scan: () => (window.Scan ? Scan.open() : openScanner()), adv: openScanner, folder: newFolder })[b.dataset.a](); }));
+    sh.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', () => { closeSheet(); ({ pick: () => $('vtFile').click(), cam: () => $('vtCam').click(), scan: () => (window.Scan ? Scan.open() : openScanner()), adv: () => openScanner(), folder: newFolder })[b.dataset.a](); }));
   }
 
   // ---------- viewer ----------
@@ -605,19 +605,28 @@
   function buildScanner() {
     let ov = $('vtScanner'); if (ov) return ov;
     ov = document.createElement('div'); ov.id = 'vtScanner'; ov.className = 'vt-scanner';
-    ov.innerHTML = '<div class="vt-sbar"><button class="vt-sback" id="vtScanClose" aria-label="Back to Cloud Vault">' + ic('left', 20) + '<span>Cloud Vault</span></button><b>SmartScan</b><span class="vt-ssaved" id="vtScanSaved"></span></div><div class="vt-sload" id="vtScanLoad"><i></i><span>Loading scanner…</span></div><iframe id="vtScanFrame" title="SmartScan" allow="camera; clipboard-write; fullscreen"></iframe>';
+    ov.innerHTML = '<div class="vt-sbar"><button class="vt-sback" id="vtScanClose" aria-label="Back to Cloud Vault">' + ic('left', 20) + '<span>Cloud Vault</span></button><b id="vtScanTitle">SmartScan</b><span class="vt-ssaved" id="vtScanSaved"></span></div><div class="vt-sload" id="vtScanLoad"><i></i><span>Loading scanner…</span></div><iframe id="vtScanFrame" title="SmartScan" allow="camera; clipboard-write; fullscreen"></iframe>';
     document.body.appendChild(ov);
     $('vtScanClose').addEventListener('click', closeScanner);
-    $('vtScanFrame').addEventListener('load', () => { const l = $('vtScanLoad'); if (l) l.classList.add('done'); });
+    $('vtScanFrame').addEventListener('load', () => { $('vtScanFrame')._ready = true; const l = $('vtScanLoad'); if (l) l.classList.add('done'); });
     return ov;
   }
   async function prewarmScanner() {
     let uk; try { uk = await ensureUser(); } catch (_) { return; }
     buildScanner(); const fr = $('vtScanFrame');
-    if (!fr.getAttribute('src') || fr.dataset.u !== uk) { const l = $('vtScanLoad'); if (l) l.classList.remove('done'); fr.dataset.u = uk; fr.setAttribute('src', './scanner.html?embed=1&u=' + encodeURIComponent(uk)); }
+    if (!fr.getAttribute('src') || fr.dataset.u !== uk) { const l = $('vtScanLoad'); if (l) l.classList.remove('done'); fr.dataset.u = uk; fr._ready = false; fr.setAttribute('src', './scanner.html?embed=1&u=' + encodeURIComponent(uk)); }
   }
-  async function openScanner() {
+  function scannerTab(tab) {
+    const fr = $('vtScanFrame'); if (!fr) return;
+    const send = () => { try { fr.contentWindow.postMessage({ type: 'cv:tab', tab }, location.origin); } catch (_) {} };
+    if (fr._ready) send(); else fr.addEventListener('load', send, { once: true });
+  }
+  // openScanner() opens SmartScan; openScanner('me') opens the scan settings (they live in Cloud Vault now)
+  async function openScanner(tab) {
+    tab = tab === 'me' ? 'me' : 'home';
     await prewarmScanner(); const ov = $('vtScanner'); if (!ov) return;
+    const ttl = $('vtScanTitle'); if (ttl) ttl.textContent = tab === 'me' ? 'Scan settings' : 'SmartScan';
+    scannerTab(tab);
     if (!ov.classList.contains('open')) layerOpen('scanner', hideScanner);
     const sv = $('vtScanSaved'); if (sv) sv.textContent = '';
     ov.classList.add('open'); document.body.classList.add('no-scroll');

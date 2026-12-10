@@ -1925,6 +1925,13 @@ html{font-size:118%}
     // STORAGE & STATE
     // =========================================================================
     const EMBED = new URLSearchParams(location.search).get('embed') === '1';
+    if (EMBED) {
+      // Settings live in Cloud Vault now: hide SmartScan's own Settings tab / crown shortcut.
+      document.documentElement.classList.add('embed');
+      const es = document.createElement('style');
+      es.textContent = '.embed .nav-btn[data-tab="me"],.embed #proCrownTopBtn{display:none!important}.embed.cv-set .bottom-nav,.embed.cv-set .fab-cam{display:none!important}';
+      document.head.appendChild(es);
+    }
     const EMBED_U = (new URLSearchParams(location.search).get('u') || '').replace(/[^a-f0-9]/gi, '').slice(0, 64);
     const STORAGE_KEY = EMBED && EMBED_U ? 'smartscan_pro_v2_' + EMBED_U : 'smartscan_pro_v2';
     let state = {
@@ -8008,6 +8015,11 @@ html{font-size:118%}
       if (e.origin !== location.origin || e.source !== window.parent) return;
       const d = e.data || {};
       if (d.type === 'cv:result' && cvPending.has(d.id)) { cvPending.get(d.id)(d); cvPending.delete(d.id); }
+      else if (d.type === 'cv:tab') {
+        const meOpen = document.getElementById('tab-me').classList.contains('active');
+        if (d.tab === 'me') { document.documentElement.classList.add('cv-set'); switchTab('me'); if (typeof refreshSettingsLabels === 'function') refreshSettingsLabels(); }
+        else { document.documentElement.classList.remove('cv-set'); if (meOpen) switchTab(d.tab || 'home'); }
+      }
     });
     async function ssSendToCloud(docs) {
       let files;
