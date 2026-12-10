@@ -9,6 +9,7 @@
   const C = window.VAULT_CFG, SB = C.supabase;
   const BUCKET = C.vault.bucket, TABLE = C.vault.table, QUOTA = 1024 ** 4, MAX_FILE = C.vault.maxFileBytes;
   const DEFAULT_FOLDERS = ['Uploads', 'Scans', 'Receipts', 'Documents'];
+  const SORTS = { new: 'Newest', old: 'Oldest', name: 'Name', size: 'Size' };
   const TRASH_DAYS = 30, CONCURRENCY = 2, SIGN_TTL = 3600;
   const TTLS = [['1 hour', 3600], ['1 day', 86400], ['7 days', 604800], ['30 days', 2592000]];
 
@@ -98,7 +99,7 @@
     try {
       const r = await rest(TABLE + '?user_key=eq.' + encodeURIComponent(st.uk) + '&select=*&order=created_at.desc&limit=5000');
       st.items = await r.json(); st.loaded = true; st.offline = false; st.error = ''; st.lastLoad = Date.now(); cacheSave();
-      purgeOldTrash(); setTimeout(() => syncScans(), 0);
+      purgeOldTrash(); setTimeout(() => syncScans(), 0); setTimeout(() => prewarmScanner(), 800);
     } catch (e) {
       st.offline = isNet(e);
       if (!st.items.length) st.error = st.offline ? 'You appear to be offline. Files will load when you reconnect.' : ((e && e.message) || 'Could not load files');
@@ -312,11 +313,14 @@
     let right = '';
     if (st.view === 'trash') right = trashed().length ? `<button class="vt-link danger" data-act="emptytrash">Empty trash</button>` : '';
     else {
-      right = `<select id="vtSort" aria-label="Sort"><option value="new" ${st.sort === 'new' ? 'selected' : ''}>Newest</option><option value="old" ${st.sort === 'old' ? 'selected' : ''}>Oldest</option><option value="name" ${st.sort === 'name' ? 'selected' : ''}>Name</option><option value="size" ${st.sort === 'size' ? 'selected' : ''}>Size</option></select>`;
+      right = `<button id="vtSort" class="vt-sortbtn" aria-label="Sort">${SORTS[st.sort] || SORTS.new} ▾</button>`;
       if (st.view === 'files' && st.folder !== 'All' && !DEFAULT_FOLDERS.includes(st.folder)) right = `<button class="vt-link" data-act="folderopts">Folder options</button>` + right;
     }
     el.innerHTML = `<span>${left}</span><span class="vt-sr-r">${right}</span>`;
-    const s = $('vtSort'); if (s) s.addEventListener('change', () => { st.sort = s.value; savePrefs(); renderList(); });
+    const s = $('vtSort'); if (s) s.addEventListener('click', () => {
+      const sh = sheet('<h3>Sort by</h3>' + Object.keys(SORTS).map((k) => `<button class="ui-act" data-s="${k}">${SORTS[k]}${st.sort === k ? ' ✓' : ''}</button>`).join(''));
+      sh.querySelectorAll('[data-s]').forEach((x) => x.addEventListener('click', () => { st.sort = x.dataset.s; savePrefs(); closeSheet(); renderSortRow(); renderList(); }));
+    });
   }
 
   function itemHtml(it) {
