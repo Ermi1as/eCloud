@@ -63,6 +63,13 @@ CREATE POLICY "galmee_user_data select" ON public.galmee_user_data FOR SELECT US
 CREATE POLICY "galmee_user_data insert" ON public.galmee_user_data FOR INSERT WITH CHECK (true);
 CREATE POLICY "galmee_user_data update" ON public.galmee_user_data FOR UPDATE USING (true) WITH CHECK (true);
 
+-- 4) API access. Newer Supabase projects do NOT expose new tables to the Data API automatically,
+--    which causes "refused the request (401/403)". These grants are required.
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.galmee_files     TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.galmee_user_data TO anon, authenticated;
+NOTIFY pgrst, 'reload schema';
+
 -- NOTE: sign-in is the app's own email/password system (not Supabase Auth), so these policies
 -- cannot tell users apart on the server. Files are private (signed links only) and every
 -- path/row is namespaced by a SHA-256 user key. For hard server-side isolation, move sign-in

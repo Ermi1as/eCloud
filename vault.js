@@ -29,7 +29,7 @@
     if (/starred|trashed_at|PGRST204/i.test(msg)) return 'Vault needs a database update. Run SUPABASE_SETUP.sql again in Supabase.';
     if (status === 404 || /bucket not found|relation .* does not exist|PGRST205|Could not find the table/i.test(msg + ' ')) return 'Cloud storage is not set up yet. Run SUPABASE_SETUP.sql in your Supabase SQL editor.';
     if (status === 413 || /exceeded the maximum allowed size/i.test(msg)) return 'File is larger than ' + fmtSize(MAX_FILE) + '.';
-    if (status === 401 || status === 403) return 'Cloud storage refused the request (check the Supabase key and policies).';
+    if (status === 401 || status === 403) return 'Supabase refused the request (' + status + (msg ? ': ' + String(msg).slice(0, 120) : '') + '). Run the full SUPABASE_SETUP.sql (it includes the GRANT lines) in this project and check the key and URL in config.js.';
     return msg || ('Request failed (' + status + ')');
   }
   async function rest(path, opts) {

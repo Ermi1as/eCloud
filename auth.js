@@ -68,7 +68,7 @@
   const userUrl = (em) => sbBase() + '/rest/v1/' + encodeURIComponent(C.supabase.usersTable) + '?email=eq.' + encodeURIComponent(em);
   async function cloudGet(em) {
     const r = await fetchT(userUrl(em) + '&select=email,user_profile', { headers: sbHdr() });
-    if (!r.ok) throw new Error('Server error (' + r.status + ')');
+    if (!r.ok) throw new Error('Server error (' + r.status + '): ' + (await r.text().catch(() => '')).slice(0, 140));
     const rows = await r.json(); return Array.isArray(rows) && rows.length ? rows[0] : null;
   }
   // Updates only the profile column when the row exists (never touches other data); inserts otherwise.
@@ -79,7 +79,7 @@
     let r;
     if (existing) r = await fetchT(userUrl(em), { method: 'PATCH', headers: sbHdr({ Prefer: 'return=minimal' }), body: JSON.stringify({ user_profile: profile, updated_at: now }) });
     else r = await fetchT(sbBase() + '/rest/v1/' + encodeURIComponent(C.supabase.usersTable), { method: 'POST', headers: sbHdr({ Prefer: 'return=minimal' }), body: JSON.stringify([{ email: em, user_profile: profile, records: [], events: [], settings: {}, updated_at: now }]) });
-    if (!r.ok) throw new Error('Could not save account to the server (' + r.status + ')');
+    if (!r.ok) throw new Error('Could not save account to the server (' + r.status + '): ' + (await r.text().catch(() => '')).slice(0, 140));
     return true;
   }
 
